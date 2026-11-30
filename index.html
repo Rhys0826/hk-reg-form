@@ -82,42 +82,11 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--teal);bo
 .uv-del::before{position:absolute;top:-20px;content:"清除";color:#fff;transition-duration:.3s;font-size:2px;white-space:nowrap;font-family:"Helvetica Neue Light",Arial,sans-serif;font-weight:300;letter-spacing:.04em}
 .uv-del:hover::before{font-size:11px;opacity:1;transform:translateY(30px);transition-duration:.3s}
 
-/* From Uiverse.io by nazar-gavrylyk - https://uiverse.io/nazar-gavrylyk/evil-dragon-24
-   MIT License, Copyright (c) nazar-gavrylyk (Nazar) */
-.uv-sw-container{padding:0;margin:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;display:flex;justify-content:center;align-items:center}
-.uv-sw-label{background-color:transparent;border:2px solid #111;display:flex;align-items:center;border-radius:50px;width:106px;height:52px;box-sizing:border-box;cursor:pointer;transition:all .4s ease;padding:0;position:relative}
-.uv-sw-label.busy{opacity:.6;pointer-events:none}
-.uv-sw-label::before{content:"";position:absolute;top:0;bottom:0;left:0;right:0;background-color:#fff;width:8px;height:8px;transition:all .4s ease;border-radius:100%;margin:auto;opacity:0;visibility:hidden}
-.uv-sw-input{display:none}
-.uv-sw-title{font-size:15px;color:#111;transition:all .4s ease;position:absolute;right:16px;bottom:11px;text-align:center;display:flex;flex-direction:column;align-items:flex-end;gap:1px;line-height:1.15;margin:0;white-space:nowrap}
-.uv-sw-title:last-child{opacity:0;visibility:hidden}
-.uv-sw-circle{height:46px;width:46px;border-radius:50%;background-color:#111;display:flex;justify-content:center;align-items:center;transition:all .4s ease;position:relative;box-shadow:0 0 0 0 rgb(255,255,255);overflow:hidden}
-.uv-sw-icon{color:#fff;width:30px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:all .4s ease}
-.uv-sw-square{aspect-ratio:1;width:15px;border-radius:2px;background-color:#fff;opacity:0;visibility:hidden;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:all .4s ease}
-.uv-sw-circle::before{content:"";position:absolute;left:0;top:0;background-color:#333;width:100%;height:0;transition:all .4s ease}
-.uv-sw-label:has(.uv-sw-input:checked){width:57px;animation:uvSwInstalled .3s ease 0s forwards}
-.uv-sw-label:has(.uv-sw-input:checked)::before{animation:uvSwRotate .3s ease-in-out 0s forwards}
-.uv-sw-input:checked + .uv-sw-circle{animation:uvSwPulse 1s forwards,uvSwCircleDelete .1s ease 0s forwards;rotate:180deg}
-.uv-sw-input:checked + .uv-sw-circle::before{animation:uvSwInstalling .3s ease-in-out forwards}
-.uv-sw-input:checked + .uv-sw-circle .uv-sw-icon{opacity:0;visibility:hidden}
-.uv-sw-input:checked ~ .uv-sw-circle .uv-sw-square{opacity:1;visibility:visible}
-.uv-sw-input:checked ~ .uv-sw-title{opacity:0;visibility:hidden}
-.uv-sw-input:checked ~ .uv-sw-title:last-child{animation:uvSwShowDone .2s ease 0s forwards}
-@keyframes uvSwPulse{0%{scale:.95;box-shadow:0 0 0 0 rgba(255,255,255,.7)}70%{scale:1;box-shadow:0 0 0 16px rgba(255,255,255,0)}100%{scale:.95;box-shadow:0 0 0 0 rgba(255,255,255,0)}}
-@keyframes uvSwInstalling{from{height:0}to{height:100%}}
-@keyframes uvSwRotate{0%{transform:rotate(-90deg) translate(27px) rotate(0);opacity:1;visibility:visible}99%{transform:rotate(270deg) translate(27px) rotate(270deg);opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
-@keyframes uvSwInstalled{100%{width:100px;border-color:rgb(35,174,35)}}
-@keyframes uvSwCircleDelete{100%{opacity:0;visibility:hidden}}
-@keyframes uvSwShowDone{100%{opacity:1;visibility:visible;right:32px}}
-
-/* 保存完成：动画立即定格到终态，实际耗时决定动画时长 */
-.uv-sw-label.uv-sw-done:has(.uv-sw-input:checked){animation:none;width:100px;border-color:rgb(35,174,35)}
-.uv-sw-label.uv-sw-done::before{animation:none;opacity:0;visibility:hidden}
-.uv-sw-label.uv-sw-done .uv-sw-circle,
-.uv-sw-label.uv-sw-done .uv-sw-icon,
-.uv-sw-label.uv-sw-done .uv-sw-square{animation:none;opacity:0;visibility:hidden}
-.uv-sw-label.uv-sw-done .uv-sw-title{animation:none;opacity:0;visibility:hidden}
-.uv-sw-label.uv-sw-done .uv-sw-title:last-child{animation:none;opacity:1;visibility:visible;right:32px}
+/* 保存按钮复用左侧同款组件：仅图标与展开文案不同，动画沿用左侧 */
+.uv-save-btn::before{content:"保存"}
+.uv-save-btn:hover{background-color:#111}
+.uv-save-icon{width:16px}
+.uv-save-icon path{fill:#fff}
 </style>
 </head>
 <body data-page-node-id="5zvjdudNWPoqAwQzmUQ76F">
@@ -172,19 +141,10 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--teal);bo
   <button type="button" class="uv-del" id="clearBtn" aria-label="清除全部">
     <svg viewBox="0 0 448 512" class="uv-del-icon"><path d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z"></path></svg>
   </button>
-  <!-- From Uiverse.io by nazar-gavrylyk - https://uiverse.io/nazar-gavrylyk/evil-dragon-24
-       MIT License, Copyright (c) nazar-gavrylyk (Nazar) -->
-  <div class="uv-sw-container">
-    <label class="uv-sw-label" id="saveLabel">
-      <input type="checkbox" class="uv-sw-input" id="saveBtn" />
-      <span class="uv-sw-circle"
-        ><svg class="uv-sw-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 19V5m0 14-4-4m4 4 4-4"></path></svg>
-        <div class="uv-sw-square"></div>
-      </span>
-      <p class="uv-sw-title">保存</p>
-      <p class="uv-sw-title">已保存</p>
-    </label>
-  </div>
+  <!-- 保存按钮：复用左侧删除按钮同款组件，图标改为向下箭头 -->
+  <button type="button" class="uv-del uv-save-btn" id="saveBtn" aria-label="保存">
+    <svg viewBox="0 0 24 24" class="uv-del-icon uv-save-icon"><path d="M11 3h2v11l4-4 1.4 1.4L12 17.8 5.6 11.4 7 10l4 4V3z"></path></svg>
+  </button>
 </div>
 <script>
 /* ===== 简繁映射 ===== */
@@ -311,8 +271,6 @@ document.getElementById('scope').onblur=function(){this.value=toTrad(this.value)
 document.getElementById('clearBtn').onclick=()=>{
   if(!confirm('确定清除全部已填信息吗？'))return;
   people=[];certs=[];
-  document.getElementById('saveBtn').checked=false;
-  document.getElementById('saveLabel').classList.remove('uv-sw-done');
   ['cnName','enName','scope'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('capital').value='10000';
   document.getElementById('scopeCount').textContent='0 / 30';
@@ -321,20 +279,18 @@ document.getElementById('clearBtn').onclick=()=>{
 };
 
 /* ===== 生成压缩包 ===== */
-document.getElementById('saveBtn').onchange=async()=>{
+document.getElementById('saveBtn').onclick=async()=>{
   const btn=document.getElementById('saveBtn');
-  if(!btn.checked)return;
-  const label=document.getElementById('saveLabel');
   const cnName=document.getElementById('cnName').value.trim();
   const enName=document.getElementById('enName').value.trim();
   const scope=document.getElementById('scope').value.trim();
   const capital=document.getElementById('capital').value.trim()||'10000';
-  if(!cnName&&!enName){alert('公司中文名称或英文名称至少填写一项。');btn.checked=false;label.classList.remove('uv-sw-done');return}
+  if(!cnName&&!enName){alert('公司中文名称或英文名称至少填写一项。');return}
   const n=[...scope].length;
-  if(n>30){alert('经营范围超过30字（当前'+n+'字），请修改后再保存。');btn.checked=false;label.classList.remove('uv-sw-done');return}
-  if(!scope){alert('请填写经营范围。');btn.checked=false;label.classList.remove('uv-sw-done');return}
-  if(!people.some(function(p){return p.name&&p.name.trim()})){alert('请至少填写一位担任人员。');btn.checked=false;label.classList.remove('uv-sw-done');return}
-  label.classList.add('busy');
+  if(n>30){alert('经营范围超过30字（当前'+n+'字），请修改后再保存。');return}
+  if(!scope){alert('请填写经营范围。');return}
+  if(!people.some(function(p){return p.name&&p.name.trim()})){alert('请至少填写一位担任人员。');return}
+  btn.classList.add('busy');
   try{
     const pick=f=>f?{name:f.name,type:f.type,data:f.data}:null;
     const data={
@@ -359,9 +315,8 @@ document.getElementById('saveBtn').onchange=async()=>{
       }
     }
     downloadBlob(zipPack(entries),base+'.zip');
-    label.classList.add('uv-sw-done');
-  }catch(e){alert('生成失败：'+e.message);btn.checked=false;label.classList.remove('uv-sw-done')}
-  finally{label.classList.remove('busy')}
+  }catch(e){alert('生成失败：'+e.message)}
+  finally{btn.classList.remove('busy')}
 };
 function base64ToU8(b64){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 
