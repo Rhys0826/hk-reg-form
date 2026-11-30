@@ -68,7 +68,6 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--teal);bo
   .slot img,.ph{height:120px}
   .slot{flex:1 1 105px}
   .bottom{position:sticky;bottom:0;padding:14px 32px;background:rgba(255,255,255,.96);backdrop-filter:blur(6px)}
-  .uv-save{padding:.75rem 1.75rem}
 }
 
 /* ===== 中英双文：英文小号细体 ===== */
@@ -87,13 +86,34 @@ header .en{color:rgba(255,255,255,.82)}
 .uv-del::before{position:absolute;top:-20px;content:"Clear";color:#fff;transition-duration:.3s;font-size:2px;white-space:nowrap;font-family:"Helvetica Neue Light",Arial,sans-serif;font-weight:300;letter-spacing:.04em}
 .uv-del:hover::before{font-size:11px;opacity:1;transform:translateY(30px);transition-duration:.3s}
 
-/* From Uiverse.io by Yaya12085 - https://uiverse.io/Yaya12085/witty-firefox-53
-   MIT License, Copyright (c) Yaya12085 (Yaya Mohamed) */
-.uv-save{display:inline-flex;align-items:center;justify-content:center;border:2px solid #000;border-radius:9999px;background-color:rgba(0,0,0,1);padding:.625rem 1.5rem;text-align:center;color:rgba(255,255,255,1);outline:0;transition:all .2s ease;text-decoration:none;cursor:pointer;font-family:inherit}
-.uv-save:hover{background-color:transparent;color:rgba(0,0,0,1)}
-.uv-save-texts{margin-left:0;display:flex;flex-direction:column;align-items:flex-start;line-height:1}
-.uv-save-t1{margin-bottom:.25rem;font-size:10px;line-height:1.2;font-family:"Helvetica Neue Light",Arial,sans-serif;font-weight:300;letter-spacing:.06em}
-.uv-save-t2{font-weight:600;font-size:15px}
+/* From Uiverse.io by nazar-gavrylyk - https://uiverse.io/nazar-gavrylyk/evil-dragon-24
+   MIT License, Copyright (c) nazar-gavrylyk (Nazar) */
+.uv-sw-container{padding:0;margin:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;display:flex;justify-content:center;align-items:center}
+.uv-sw-label{background-color:transparent;border:2px solid #111;display:flex;align-items:center;border-radius:50px;width:160px;cursor:pointer;transition:all .4s ease;padding:5px;position:relative}
+.uv-sw-label.busy{opacity:.6;pointer-events:none}
+.uv-sw-label::before{content:"";position:absolute;top:0;bottom:0;left:0;right:0;background-color:#fff;width:8px;height:8px;transition:all .4s ease;border-radius:100%;margin:auto;opacity:0;visibility:hidden}
+.uv-sw-input{display:none}
+.uv-sw-title{font-size:15px;color:#fff;transition:all .4s ease;position:absolute;right:16px;bottom:11px;text-align:center;display:flex;flex-direction:column;align-items:flex-end;gap:1px;line-height:1.15;margin:0;white-space:nowrap}
+.uv-sw-title:last-child{opacity:0;visibility:hidden}
+.uv-sw-en{font-family:"Helvetica Neue Light",Arial,sans-serif;font-size:9px;font-weight:300;letter-spacing:.05em;opacity:.85}
+.uv-sw-circle{height:45px;width:45px;border-radius:50%;background-color:#111;display:flex;justify-content:center;align-items:center;transition:all .4s ease;position:relative;box-shadow:0 0 0 0 rgb(255,255,255);overflow:hidden}
+.uv-sw-icon{color:#fff;width:30px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:all .4s ease}
+.uv-sw-square{aspect-ratio:1;width:15px;border-radius:2px;background-color:#fff;opacity:0;visibility:hidden;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:all .4s ease}
+.uv-sw-circle::before{content:"";position:absolute;left:0;top:0;background-color:#333;width:100%;height:0;transition:all .4s ease}
+.uv-sw-label:has(.uv-sw-input:checked){width:57px;animation:uvSwInstalled .4s ease 3.5s forwards}
+.uv-sw-label:has(.uv-sw-input:checked)::before{animation:uvSwRotate 3s ease-in-out .4s forwards}
+.uv-sw-input:checked + .uv-sw-circle{animation:uvSwPulse 1s forwards,uvSwCircleDelete .2s ease 3.5s forwards;rotate:180deg}
+.uv-sw-input:checked + .uv-sw-circle::before{animation:uvSwInstalling 3s ease-in-out forwards}
+.uv-sw-input:checked + .uv-sw-circle .uv-sw-icon{opacity:0;visibility:hidden}
+.uv-sw-input:checked ~ .uv-sw-circle .uv-sw-square{opacity:1;visibility:visible}
+.uv-sw-input:checked ~ .uv-sw-title{opacity:0;visibility:hidden}
+.uv-sw-input:checked ~ .uv-sw-title:last-child{animation:uvSwShowDone .4s ease 3.5s forwards}
+@keyframes uvSwPulse{0%{scale:.95;box-shadow:0 0 0 0 rgba(255,255,255,.7)}70%{scale:1;box-shadow:0 0 0 16px rgba(255,255,255,0)}100%{scale:.95;box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+@keyframes uvSwInstalling{from{height:0}to{height:100%}}
+@keyframes uvSwRotate{0%{transform:rotate(-90deg) translate(27px) rotate(0);opacity:1;visibility:visible}99%{transform:rotate(270deg) translate(27px) rotate(270deg);opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+@keyframes uvSwInstalled{100%{width:150px;border-color:rgb(35,174,35)}}
+@keyframes uvSwCircleDelete{100%{opacity:0;visibility:hidden}}
+@keyframes uvSwShowDone{100%{opacity:1;visibility:visible;right:56px}}
 </style>
 </head>
 <body data-page-node-id="5zvjdudNWPoqAwQzmUQ76F">
@@ -148,14 +168,19 @@ header .en{color:rgba(255,255,255,.82)}
   <button type="button" class="uv-del" id="clearBtn" aria-label="清除全部 / Clear all">
     <svg viewBox="0 0 448 512" class="uv-del-icon"><path d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z"></path></svg>
   </button>
-  <!-- From Uiverse.io by Yaya12085 - https://uiverse.io/Yaya12085/witty-firefox-53
-       MIT License, Copyright (c) Yaya12085 (Yaya Mohamed) -->
-  <a class="uv-save" id="saveBtn" href="#" role="button">
-    <span class="uv-save-texts">
-      <span class="uv-save-t1">Save</span>
-      <span class="uv-save-t2">保存</span>
-    </span>
-  </a>
+  <!-- From Uiverse.io by nazar-gavrylyk - https://uiverse.io/nazar-gavrylyk/evil-dragon-24
+       MIT License, Copyright (c) nazar-gavrylyk (Nazar) -->
+  <div class="uv-sw-container">
+    <label class="uv-sw-label" id="saveLabel">
+      <input type="checkbox" class="uv-sw-input" id="saveBtn" />
+      <span class="uv-sw-circle"
+        ><svg class="uv-sw-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 19V5m0 14-4-4m4 4 4-4"></path></svg>
+        <div class="uv-sw-square"></div>
+      </span>
+      <p class="uv-sw-title">保存<span class="uv-sw-en">Save</span></p>
+      <p class="uv-sw-title">已保存<span class="uv-sw-en">Saved</span></p>
+    </label>
+  </div>
 </div>
 <script>
 /* ===== 简繁映射 ===== */
@@ -282,6 +307,7 @@ document.getElementById('scope').onblur=function(){this.value=toTrad(this.value)
 document.getElementById('clearBtn').onclick=()=>{
   if(!confirm('确定清除全部已填信息吗？\nClear all entered information?'))return;
   people=[];certs=[];
+  document.getElementById('saveBtn').checked=false;
   ['cnName','enName','scope'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('capital').value='10000';
   document.getElementById('scopeCount').textContent='0 / 30';
@@ -290,19 +316,19 @@ document.getElementById('clearBtn').onclick=()=>{
 };
 
 /* ===== 生成压缩包 ===== */
-document.getElementById('saveBtn').onclick=async(e)=>{
-  if(e)e.preventDefault();
+document.getElementById('saveBtn').onchange=async()=>{
   const btn=document.getElementById('saveBtn');
-  const t1=btn.querySelector('.uv-save-t1'),t2=btn.querySelector('.uv-save-t2');
+  if(!btn.checked)return;
+  const label=document.getElementById('saveLabel');
   const cnName=document.getElementById('cnName').value.trim();
   const enName=document.getElementById('enName').value.trim();
   const scope=document.getElementById('scope').value.trim();
   const capital=document.getElementById('capital').value.trim()||'10000';
-  if(!cnName&&!enName){alert('公司中文名称或英文名称至少填写一项。\nPlease enter at least a Chinese or English company name.');return}
+  if(!cnName&&!enName){alert('公司中文名称或英文名称至少填写一项。\nPlease enter at least a Chinese or English company name.');btn.checked=false;return}
   const n=[...scope].length;
-  if(n>30){alert('经营范围超过30字（当前'+n+'字），请修改后再保存。\nBusiness scope exceeds 30 characters (currently '+n+'). Please revise.');return}
-  if(!scope){alert('请填写经营范围。\nPlease enter the business scope.');return}
-  btn.classList.add('busy');t1.textContent='Saving';t2.textContent='生成中';
+  if(n>30){alert('经营范围超过30字（当前'+n+'字），请修改后再保存。\nBusiness scope exceeds 30 characters (currently '+n+'). Please revise.');btn.checked=false;return}
+  if(!scope){alert('请填写经营范围。\nPlease enter the business scope.');btn.checked=false;return}
+  label.classList.add('busy');
   try{
     const pick=f=>f?{name:f.name,type:f.type,data:f.data}:null;
     const data={
@@ -327,8 +353,8 @@ document.getElementById('saveBtn').onclick=async(e)=>{
       }
     }
     downloadBlob(zipPack(entries),base+'.zip');
-  }catch(e){alert('生成失败：'+e.message+'\nGeneration failed: '+e.message)}
-  finally{t1.textContent='Save';t2.textContent='保存';btn.classList.remove('busy')}
+  }catch(e){alert('生成失败：'+e.message+'\nGeneration failed: '+e.message);btn.checked=false}
+  finally{label.classList.remove('busy')}
 };
 function base64ToU8(b64){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 
