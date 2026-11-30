@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" data-page-node-id="EG64kuVAKEnjcHE7KWc2em">
 <title>香港公司注册资料收集</title>
 <style>
+@font-face{font-family:"HYDaSong";src:url("hanyi-dasong.woff2") format("woff2");font-display:swap}
 :root{--teal:#1f9e94;--teal-d:#158077;--teal-l:#e7f6f4;--line:#d9e3e6;--ink:#24323a;--sub:#5d6d76;--bg:#f4f7f7;--danger:#c0392b}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.6 "Microsoft YaHei","微软雅黑",-apple-system,sans-serif;color:var(--ink);background:var(--bg);padding-bottom:92px}
+body{margin:0;font:16px/1.7 "HYDaSong","汉仪大宋简","SimSun",serif;color:var(--ink);background:var(--bg);padding-bottom:92px}
 .wrap{max-width:680px;margin:0 auto;padding:14px}
 header{background:linear-gradient(135deg,var(--teal),var(--teal-d));color:#fff;border-radius:14px;padding:18px 20px}
-header h1{margin:0;font-size:19px}
+header h1{margin:0;font-size:20px}
 header p{margin:5px 0 0;opacity:.92;font-size:12px}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 16px;margin-top:12px}
 .card h2{margin:0 0 8px;font-size:16px;color:var(--teal-d);border-left:4px solid var(--teal);padding-left:9px}
@@ -48,6 +49,26 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--teal);bo
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:8px;justify-content:center;z-index:20}
 .bottom .btn{flex:1;max-width:300px}
 .busy{opacity:.6;pointer-events:none}
+
+/* ===== 电脑端自适应：两栏布局 ===== */
+@media (min-width:900px){
+  body{padding-bottom:0;font-size:16px}
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 32px 40px}
+  header{border-radius:16px;padding:26px 32px;margin-bottom:20px}
+  header h1{font-size:28px}
+  header p{font-size:14px;margin-top:8px}
+  .columns{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  .card{margin-top:0;border-radius:14px;padding:22px 24px;box-shadow:0 2px 12px rgba(31,158,148,.06)}
+  .card h2{font-size:19px;margin-bottom:12px}
+  label{font-size:14px;margin:14px 0 5px}
+  input[type=text],textarea,select{font-size:15px;padding:11px 12px}
+  textarea{min-height:84px}
+  .row input,.row select{font-size:13px}
+  .slot img,.ph{height:120px}
+  .slot{flex:1 1 105px}
+  .bottom{position:sticky;bottom:0;padding:12px 32px;background:rgba(255,255,255,.96);backdrop-filter:blur(6px)}
+  .bottom .btn{max-width:220px;font-size:15px;padding:12px 18px}
+}
 </style>
 </head>
 <body data-page-node-id="5zvjdudNWPoqAwQzmUQ76F">
@@ -55,9 +76,9 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--teal);bo
 <div class="wrap" data-page-node-id="kZMQRT3V8d1JbcW9ngSQMg">
   <header data-page-node-id="yGewemlHEGgi0ohZl4FHH0">
     <h1 data-page-node-id="vqeeE8rKr5Ar0sGjQJCU5r">香港公司注册资料收集</h1>
-    <p data-page-node-id="dSOy5BcDVL0HhBNPYon1Pr">请填写公司信息并上传身份证件。</p>
   </header>
 
+  <div class="columns">
   <div class="card" data-page-node-id="iaJfi9utHdQP7Rptk8Gw6O">
     <h2 data-page-node-id="pNQ6fV99P3hCGCnq2M00Jf">一、公司注册信息</h2>
 
@@ -90,6 +111,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--teal);bo
     <h2 data-page-node-id="ZI7q3CqnQhGBhNuUreHtOl">二、身份证件</h2>
     <div id="certs" data-page-node-id="bgah7kJrvWr6YHABcqBOAF"></div>
     <button class="btn btn-g btn-sm" id="addCert" data-page-node-id="icEIq5WWS1EBFSHG3G1VST">+ 新增人员</button>
+  </div>
   </div>
 
   <div class="card" data-page-node-id="TWjrh4Eflvq9emhIcHGFxw">
