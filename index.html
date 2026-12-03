@@ -567,7 +567,7 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:"SimS
   <div class="f-bottom">
     <!-- From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/smart-emu-83
          MIT License, Copyright (c) vinodjangid07 (Vinod Jangid) -->
-    <button type="button" class="uv-del" id="clearBtn" aria-label="清除全部">
+    <button type="button" class="uv-del" id="clearBtn" aria-label="清除当前地区资料" title="清除当前地区资料">
       <svg viewBox="0 0 448 512" class="uv-del-icon"><path d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z"></path></svg>
     </button>
     <button type="button" class="uv-del uv-save-btn" id="saveBtn" aria-label="保存">
@@ -921,40 +921,114 @@ const SCOPE_RISK=[
   });
 })();
 
-/* ================= 表单状态 ================= */
-let form={
-  country:'hk', cnName:'',enName:'',cnAlts:[],enAlts:[],scope:'',capital:CFG.hk.capital,
-  people:[{id:uid(),position:'董事',name:'',share:'100%'}],
-  certs:[{id:uid(),name:'',front:null,back:null,hold:null,passport:null}],
-  files:[]
-};
+/* ================= 表单状态：每个地区一套独立资料 ================= */
 const SLOTS=[{k:'front',label:'身份证正面'},{k:'back',label:'身份证反面'},{k:'hold',label:'手持身份证照片',demo:'hold'},{k:'passport',label:'护照'}];
 const SHARES=['100%','90%','80%','70%','60%','50%','40%','30%','20%','10%'];
-const DRAFT_KEY='tenlink_reg_draft_v1';
+const DRAFT_KEY='tenlink_reg_draft_v2';
+const LEGACY_DRAFT_KEY='tenlink_reg_draft_v1';
+const DB_NAME='tenlink_reg_db',DB_STORE='drafts';
+let db=null,saveQueue=Promise.resolve();
 
-function saveDraft(){
-  try{
-    const d=JSON.parse(JSON.stringify(form));
-    d.certs.forEach(p=>SLOTS.forEach(s=>{if(p[s.k])delete p[s.k].thumb}));
-    localStorage.setItem(DRAFT_KEY,JSON.stringify(d));
-  }catch(err){}
+function blankForm(country){
+  return {
+    country:country, cnName:'',enName:'',cnAlts:[],enAlts:[],scope:'',capital:(CFG[country]||{}).capital||'',
+    people:[{id:uid(),position:'董事',name:'',share:'100%'}],
+    certs:[{id:uid(),name:'',front:null,back:null,hold:null,passport:null}],
+    files:[]
+  };
 }
-function loadDraft(){
+let form=blankForm('hk');
+let formStore={};   // country -> 该地区已填写的资料
+let formReady=null;
+
+function reviveForm(d,country){
+  const base=blankForm(country);
+  if(!d||typeof d!=='object')return base;
+  const out=Object.assign(base,d);
+  out.country=country;
+  if(!Array.isArray(out.people)||!out.people.length)out.people=base.people;
+  if(!Array.isArray(out.certs)||!out.certs.length)out.certs=base.certs;
+  if(!Array.isArray(out.files))out.files=[];
+  if(!Array.isArray(out.cnAlts))out.cnAlts=[];
+  if(!Array.isArray(out.enAlts))out.enAlts=[];
+  if(!out.capital)out.capital=base.capital;
+  out.certs.forEach(p=>SLOTS.forEach(s=>{
+    const f=p[s.k];
+    if(f&&f.data&&!f.thumb)f.thumb='data:'+(f.type||'image/jpeg')+';base64,'+f.data;
+  }));
+  return out;
+}
+function storeForm(src){
+  const d=JSON.parse(JSON.stringify(src));
+  d.certs.forEach(p=>SLOTS.forEach(s=>{if(p[s.k])delete p[s.k].thumb}));
+  return d;
+}
+function openDraftDB(){
+  return new Promise((resolve,reject)=>{
+    if(!window.indexedDB)return reject(new Error('IndexedDB unavailable'));
+    const req=indexedDB.open(DB_NAME,1);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(DB_STORE))req.result.createObjectStore(DB_STORE)};
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error||new Error('IndexedDB open failed'));
+    req.onblocked=()=>reject(new Error('IndexedDB blocked'));
+  });
+}
+function readLocalDrafts(){
+  const out={};
+  [LEGACY_DRAFT_KEY,DRAFT_KEY].forEach(key=>{
+    try{
+      const raw=JSON.parse(localStorage.getItem(key)||'null');
+      if(!raw||typeof raw!=='object')return;
+      if(raw.country&&CFG[raw.country])out[raw.country]=raw;             // 兼容旧版单地区草稿
+      else Object.keys(raw).forEach(k=>{if(CFG[k]&&!out[k])out[k]=raw[k]});
+    }catch(err){}
+  });
+  return out;
+}
+function persistDraft(country,data){
+  return new Promise((resolve,reject)=>{
+    if(!db)return reject(new Error('IndexedDB unavailable'));
+    const tx=db.transaction(DB_STORE,'readwrite');
+    tx.objectStore(DB_STORE).put(data,country);
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error||new Error('IndexedDB write failed'));
+    tx.onabort=()=>reject(tx.error||new Error('IndexedDB write aborted'));
+  });
+}
+function saveDraft(){
+  const country=form.country,snapshot=storeForm(form);
+  formStore[country]=snapshot;                                // 内存立即可用，切换地区不依赖磁盘写入
+  saveQueue=saveQueue.catch(()=>{}).then(async()=>{
+    try{
+      if(db){await persistDraft(country,snapshot);return}
+      localStorage.setItem(DRAFT_KEY,JSON.stringify(formStore));       // 极旧浏览器兜底
+    }catch(err){
+      if(!window.__quotaWarned){
+        window.__quotaWarned=true;
+        console.warn('草稿保存失败，当前页面内容仍保留',err);
+        alert('浏览器暂时无法保存草稿。已填写的资料仍保留在当前页面，请勿刷新或关闭，并先导出资料包。');
+      }
+    }
+  });
+}
+async function loadDraft(){
+  try{db=await openDraftDB()}catch(err){console.warn('使用本地存储兜底',err)}
   try{
-    const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');
-    if(!d||typeof d!=='object')return;
-    Object.assign(form,d);
-    if(!CFG[form.country])form.country='hk';
-    if(!Array.isArray(form.people)||!form.people.length)form.people=[{id:uid(),position:'董事',name:'',share:'100%'}];
-    if(!Array.isArray(form.certs)||!form.certs.length)form.certs=[{id:uid(),name:'',front:null,back:null,hold:null,passport:null}];
-    if(!Array.isArray(form.files))form.files=[];
-    if(!Array.isArray(form.cnAlts))form.cnAlts=[];
-    if(!Array.isArray(form.enAlts))form.enAlts=[];
-    form.certs.forEach(p=>SLOTS.forEach(s=>{
-      const f=p[s.k];
-      if(f&&f.data&&!f.thumb)f.thumb='data:'+(f.type||'image/jpeg')+';base64,'+f.data;
-    }));
-  }catch(err){}
+    if(db){
+      const saved=await new Promise((resolve,reject)=>{
+        const req=db.transaction(DB_STORE,'readonly').objectStore(DB_STORE).getAll();
+        req.onsuccess=()=>resolve(req.result||[]);
+        req.onerror=()=>reject(req.error);
+      });
+      saved.forEach(d=>{if(d&&CFG[d.country])formStore[d.country]=d});
+    }
+  }catch(err){console.warn('读取草稿失败',err)}
+  if(!Object.keys(formStore).length){
+    const legacy=readLocalDrafts();
+    Object.keys(legacy).forEach(k=>formStore[k]=legacy[k]);
+    if(db)await Promise.all(Object.keys(legacy).map(k=>persistDraft(k,legacy[k]).catch(()=>{})));
+  }
+  form=reviveForm(formStore[form.country],form.country);
 }
 
 /* ================= 视图切换（带转场动画） ================= */
@@ -969,9 +1043,10 @@ function setRevealOrigin(el){
   v.style.setProperty('--ry',y+'px');
   v.style.setProperty('--rr',rr+'px');
 }
-function enterForm(ev){
+async function enterForm(ev){
   if(switching)return;
   switching=true;
+  if(formReady)await formReady;
   setRevealOrigin(ev&&ev.currentTarget?ev.currentTarget:$('#gEnter'));
   const idx=window.gallerySelect?window.gallerySelect():0;
   setCountry(COUNTRIES[idx].id);
@@ -990,8 +1065,23 @@ function enterForm(ev){
   g.classList.add('vt-out');
   setTimeout(swap,380);
 }
+function syncFormToUI(){
+  $('#cnName').value=form.cnName||'';
+  $('#enName').value=form.enName||'';
+  $('#scope').value=form.scope||'';
+  $('#capital').value=form.capital||CFG[form.country].capital;
+  $('#scopeCount').textContent=[...$('#scope').value].length+' / 30';
+  $('#scopeCount').className='counter';
+  checkRisk(); renderAlts(); renderPeople(); renderCerts(); renderFiles();
+}
 function setCountry(id){
   const c=CFG[id]; if(!c)return;
+  const prev=form.country;
+  if(prev!==id){
+    saveDraft();                                  // 先把当前地区的资料存起来
+    form=reviveForm(formStore[id],id);            // 换成目标地区自己的资料
+    syncFormToUI();
+  }
   form.country=id;
   $('#countrySelect').value=id;
   const cd=$('#countryDrop');
@@ -1001,7 +1091,6 @@ function setCountry(id){
   }
   $('#fTitle').textContent=c.title;
   $('#capUnit').textContent=c.currency;
-  if(!$('#capital').value||!form._capitalTouched)$('#capital').value=c.capital;
   saveDraft();
 }
 $('#fBack').onclick=()=>{
@@ -1296,11 +1385,9 @@ $('#capital').oninput=function(){form.capital=this.value;form._capitalTouched=tr
 
 /* ================= 清空 ================= */
 $('#clearBtn').onclick=()=>{
-  if(!confirm('确定清除全部已填写的内容吗？'))return;
   const country=form.country;
-  form={country:country,cnName:'',enName:'',cnAlts:[],enAlts:[],scope:'',capital:CFG[country].capital,
-    people:[{id:uid(),position:'董事',name:'',share:'100%'}],
-    certs:[{id:uid(),name:'',front:null,back:null,hold:null,passport:null}],files:[]};
+  if(!confirm('确定清除「'+CFG[country].name+'」板块已填写的内容吗？其他板块的资料不受影响。'))return;
+  form=blankForm(country);
   ['cnName','enName','scope'].forEach(id=>document.getElementById(id).value='');
   $('#capital').value=CFG[country].capital;
   $('#scopeCount').textContent='0 / 30'; $('#scopeCount').className='counter';
@@ -1455,15 +1542,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDemo()});
 /* ================= 初始化 ================= */
 $('#countrySelect').innerHTML=COUNTRIES.map(c=>'<option value="'+c.id+'">'+esc(c.name)+' '+esc(c.en)+'</option>').join('');
 $('#countryDrop .adrop-menu').innerHTML=COUNTRIES.map((c,i)=>'<div class="adrop-opt" role="option" data-v="'+c.id+'" aria-selected="false" style="--i:'+Math.min(i,8)+'"><span class="cn">'+esc(c.name)+'</span><span class="en">'+esc(c.en)+'</span></div>').join('');
-loadDraft();
-['cnName','enName'].forEach(id=>bindText(id,{cnName:'cnName',enName:'enName'}[id]));
-$('#scope').value=form.scope||'';
-$('#capital').value=form.capital||CFG[form.country].capital;
-checkRisk();
-renderAlts();
-renderPeople(); renderCerts(); renderFiles();
-setCountry(form.country);
-$('#scope').oninput();
+async function initForm(){
+  await loadDraft();
+  ['cnName','enName'].forEach(id=>bindText(id,{cnName:'cnName',enName:'enName'}[id]));
+  syncFormToUI();
+  setCountry(form.country);
+  $('#scope').oninput();
+}
+formReady=initForm();
 </script>
 </body>
 </html>
