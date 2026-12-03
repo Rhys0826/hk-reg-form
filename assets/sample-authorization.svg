@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1080" width="760" height="1080" role="img" aria-label="授权委托书模板示例">
+  <rect width="760" height="1080" fill="#eef1f6"/>
+  <rect x="22" y="22" width="716" height="1036" rx="10" fill="#ffffff" stroke="#d7dfec" stroke-width="2"/>
+
+  <text x="380" y="102" text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="34" font-weight="700" fill="#0f172a" letter-spacing="6">授权委托书</text>
+  <text x="380" y="136" text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="15" fill="#94a3b8">模板示例 · 仅供参照，具体格式以代办机构或律师要求为准</text>
+  <line x1="60" y1="158" x2="700" y2="158" stroke="#e3e9f2" stroke-width="2"/>
+
+  <text x="60" y="202" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#1e3a8a">一、授权人</text>
+  <g font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="15" fill="#334155">
+    <text x="60" y="238">姓名</text>
+    <text x="60" y="278">身份证号码</text>
+    <text x="60" y="318">联系地址</text>
+    <text x="60" y="358">联系电话</text>
+  </g>
+  <g stroke="#cbd5e1" stroke-width="1.5">
+    <line x1="140" y1="243" x2="700" y2="243"/>
+    <line x1="170" y1="283" x2="700" y2="283"/>
+    <line x1="140" y1="323" x2="700" y2="323"/>
+    <line x1="140" y1="363" x2="700" y2="363"/>
+  </g>
+
+  <text x="60" y="410" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#1e3a8a">二、被授权人</text>
+  <g font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="15" fill="#334155">
+    <text x="60" y="446">姓名</text>
+    <text x="60" y="486">身份证号码</text>
+  </g>
+  <g stroke="#cbd5e1" stroke-width="1.5">
+    <line x1="140" y1="451" x2="700" y2="451"/>
+    <line x1="170" y1="491" x2="700" y2="491"/>
+  </g>
+
+  <text x="60" y="540" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#1e3a8a">三、授权事项</text>
+  <g font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="15" fill="#334155">
+    <text x="60" y="576">兹委托上述被授权人代表本人，在香港办理公司注册相关的下列事项：</text>
+    <text x="78" y="608">1. 提交公司注册申请文件、签署相关表格及缴纳政府费用；</text>
+    <text x="78" y="640">2. 领取公司注册证书、商业登记证及其他注册处发出的文件；</text>
+    <text x="78" y="672">3. 代为接收注册处、税务及其他政府机构的往来通知与补件要求。</text>
+    <text x="60" y="712">被授权人仅可办理上述授权范围内的事项，不得转委托。</text>
+  </g>
+
+  <text x="60" y="762" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#1e3a8a">四、授权期限</text>
+  <g font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="15" fill="#334155">
+    <text x="60" y="798">自本委托书签署之日起生效，有效期至</text>
+  </g>
+  <line x1="250" y1="803" x2="700" y2="803" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="252" y="798" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="14" fill="#94a3b8">年　　月　　日</text>
+
+  <g font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="15" fill="#334155">
+    <text x="430" y="884">授权人签字（亲笔）</text>
+    <text x="430" y="934">签署日期</text>
+  </g>
+  <g stroke="#cbd5e1" stroke-width="1.5">
+    <line x1="560" y1="889" x2="700" y2="889"/>
+    <line x1="560" y1="939" x2="700" y2="939"/>
+  </g>
+
+  <rect x="60" y="976" width="640" height="52" rx="10" fill="#f5f8ff" stroke="#dbe5f6"/>
+  <text x="80" y="1000" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#64748b">提示：本页仅为格式示意，请按代办机构提供的正式模板填写；</text>
+  <text x="80" y="1020" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#64748b">授权人须亲笔签名，并提供身份证明文件正反面复印件。</text>
+</svg>

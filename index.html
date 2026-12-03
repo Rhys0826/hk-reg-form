@@ -148,7 +148,7 @@ button{cursor:pointer}
 .demo-mask{position:fixed;inset:0;background:rgba(9,14,26,.72);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
 .demo-mask.open{display:flex}
 .demo-box{background:#fff;border-radius:16px;max-width:min(880px,92vw);max-height:88vh;overflow:auto;padding:14px;position:relative;box-shadow:0 30px 70px -20px rgba(0,0,0,.6)}
-.demo-box img{display:block;width:100%;height:auto;border-radius:10px}
+.demo-box img{display:block;margin:0 auto;max-width:100%;max-height:76vh;width:auto;height:auto;border-radius:10px}
 .demo-close{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(15,23,42,.72);color:#fff;font-size:18px;line-height:1;cursor:pointer}
 .demo-cap{font-size:12px;color:#64748b;text-align:center;padding:8px 4px 2px}
 .g-head h1,.search-wrap,.g-meta,#gDots,.g-foot{opacity:0}
@@ -525,7 +525,7 @@ label.fld:first-of-type{margin-top:0}
 
     <div class="card-box card-4">
       <h3>四、补充文件</h3>
-      <div class="f-hint" style="margin-bottom:12px">其他需要一起提供的文件（如地址证明、公证件等），可选。</div>
+      <div class="f-hint" style="margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">其他需要一起提供的文件（如授权书、地址证明、公证件等），可选。<button type="button" class="slot-demo" id="extraDemo" data-demo="assets/sample-authorization.svg">查看授权书示例</button></div>
       <label class="uv-btn add-btn" style="display:flex;margin:0 auto" for="extraFiles"><span class="uv-btn-txt">＋ 选择文件（支持 PDF / Word / 图片）</span></label>
       <input id="extraFiles" type="file" multiple style="display:none" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip,.txt">
       <div class="file-list" id="fileList"></div>
@@ -1072,6 +1072,8 @@ function renderCerts(){
   box.querySelectorAll('.cname input').forEach(s=>s.oninput=()=>{form.certs[+s.dataset.i].name=s.value;saveDraft()});
   box.querySelectorAll('input[type=file]').forEach(s=>s.onchange=()=>pickImg(s));
   box.querySelectorAll('.slot-demo').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();openDemo(b.getAttribute('data-demo'))});
+  const ex=$('#extraDemo');
+  if(ex)ex.onclick=e=>{e.preventDefault();e.stopPropagation();openDemo(ex.getAttribute('data-demo'))};
   box.querySelectorAll('.rm-btn').forEach(b=>b.onclick=()=>{form.certs.splice(+b.dataset.i,1);renderCerts();saveDraft()});
 }
 function pickImg(inp){
