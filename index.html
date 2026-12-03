@@ -217,6 +217,9 @@ button{cursor:pointer}
 .card-box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:18px}
 .card-box h3{margin:0 0 18px;font-size:17px;display:flex;align-items:center;gap:9px}
 .card-box h3::before{content:"";width:4px;height:17px;border-radius:3px;background:var(--brand2)}
+.f-head-row{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.f-head-row h3{margin:0}
+.f-note{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted);line-height:1.5;text-align:right;max-width:72%}
 .req{color:var(--danger);font-size:13px;font-weight:700}
 label.fld{display:block;font-size:14px;font-weight:600;margin:16px 0 7px;color:#1e293b}
 label.fld:first-of-type{margin-top:0}
@@ -386,6 +389,8 @@ label.fld:first-of-type{margin-top:0}
 }
 @media(max-width:760px){
   .demo-grid.multi{grid-template-columns:1fr}
+  .f-head-row{align-items:flex-start;flex-wrap:wrap;gap:6px}
+  .f-note{margin-left:14px;max-width:none;text-align:left}
 }
 @media(max-width:600px){
   .g-head{padding:18px 18px 0;flex-wrap:wrap;gap:12px}.g-head h1{font-size:17px}
@@ -542,7 +547,10 @@ label.fld:first-of-type{margin-top:0}
 
     <div class="f-col">
     <div class="card-box card-3">
-      <h3>三、身份证件 </h3>
+      <div class="f-head-row">
+        <h3>三、身份证件</h3>
+        <span class="f-note">若上传身份证则无需护照，<br>若上传护照则需在原上传手持身份证处上传手持护照</span>
+      </div>
       <div id="certs"></div>
       <button class="uv-btn add-btn" id="addCert" type="button"><span class="uv-btn-txt">＋ 新增人员</span></button>
     </div>
