@@ -1100,11 +1100,11 @@ function renderCerts(){
       '<input class="f-input" type="text" value="'+esc(p.name)+'" data-i="'+i+'"></div>'+
       (form.certs.length>1?'<button type="button" class="rm-btn" style="margin-top:0" data-i="'+i+'">删除</button>':'')+'</div>'+
       '<div class="slots">'+SLOTS.map(s=>{
-        const f=p[s.k];
-        return '<label class="slot"><span>'+s.label+'</span><div class="slot-body">'+
+        const f=p[s.k],fid='certFile_'+i+'_'+s.k;
+        return '<label class="slot" for="'+fid+'"><span>'+s.label+'</span><div class="slot-body">'+
           (f&&f.thumb?'<img src="'+f.thumb+'" alt="'+s.label+'">':'<div class="ph"><span class="ph-btn">点击上传</span></div>')+
           (s.demo?'<button type="button" class="slot-demo" data-demo="'+esc(s.demo)+'">查看示例</button>':'')+
-          '</div><input type="file" accept="image/*" data-i="'+i+'" data-s="'+s.k+'" style="display:none"></label>';
+          '</div><input id="'+fid+'" type="file" accept="image/*" data-i="'+i+'" data-s="'+s.k+'" style="display:none"></label>';
       }).join('')+'</div></div>'
   ).join('');
   box.querySelectorAll('.cname input').forEach(s=>s.oninput=()=>{form.certs[+s.dataset.i].name=s.value;saveDraft()});
