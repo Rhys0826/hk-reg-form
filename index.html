@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>腾联 · 公司注册资料收集</title>
 <link rel="preconnect" href="https://rhys0826.github.io" crossorigin>
+<link rel="preload" href="assets/hydsong.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/hydsong-trad.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"HYDaSong";src:url("assets/hydsong.woff2") format("woff2");font-weight:normal;font-style:normal;font-display:swap}
 @font-face{font-family:"HYDaSongTrad";src:url("assets/hydsong-trad.woff2") format("woff2");font-weight:normal;font-style:normal;font-display:swap}
@@ -27,7 +29,7 @@ button{cursor:pointer}
 /* ============ 画廊首页 ============ */
 #galleryView{
   background:radial-gradient(ellipse 84% 72% at 50% 42%,#fff 0%,#f6f7fa 65%,#eceff5 100%);
-  display:none; flex-direction:column; height:100vh; height:100dvh; overflow:hidden;
+  display:none; flex-direction:column; height:100vh; height:100dvh; overflow:hidden; position:relative;
 }
 #galleryView.active{display:flex}
 .g-head{padding:20px 32px 0;display:flex;align-items:center;gap:14px;z-index:30;flex-shrink:0;position:relative}
@@ -244,7 +246,7 @@ button{cursor:pointer}
 .branch-actions{display:flex;gap:16px;justify-content:center;align-items:center;margin-top:16px}
 .branch-actions .uv-del{flex:0 0 auto}
 @media(max-width:760px){
-  #formView .branch-btn{right:24px;top:16px;transform:none}
+  #formView .branch-btn{position:static;right:auto;top:auto;transform:none;margin-top:8px}
   #formView .branch-btn:hover{transform:translateY(-3px)}
   #formView .branch-btn:active{transform:translateY(-1px)}
   .bvi-extra{grid-template-columns:1fr;gap:12px}
@@ -439,7 +441,8 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:"SimS
   .f-country .adrop{width:100%;flex:1;min-width:0}
   .f-country .adrop-trigger{font-size:12px;padding:6px 8px}
   .g-foot{padding-left:18px}
-  .g-tel{right:18px;bottom:12px;font-size:12px}
+  .g-tel{right:18px;bottom:14px;font-size:12px;line-height:1.2}
+  .g-foot{position:absolute;left:18px;bottom:14px;padding:0;font-size:12px;line-height:1.2}
   .g-head .g-logo{height:48px}
 }
 @media(max-height:640px){
