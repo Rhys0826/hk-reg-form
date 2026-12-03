@@ -1336,9 +1336,9 @@ function buildDocx(data){
   const para=(t,b)=>'<w:p><w:r><w:rPr>'+(b?'<w:b/><w:sz w:val="26"/>':'<w:sz w:val="22"/>')+'<w:rFonts w:ascii="Calibri" w:eastAsia="SimSun"/></w:rPr><w:t xml:space="preserve">'+x(t)+'</w:t></w:r></w:p>';
   let body='';
   body+=para(data.title,true)+para('');
-  body+=para('1. 公司中文名称：'+(c.cnName||''),true);
+  body+=para('1. 公司中文名称：'+(c.cnName||'无'),true);
   if((c.cnAlts||[]).length)body+=para('　　（备选：'+c.cnAlts.join('、')+'）');
-  body+=para('2. 公司英文名称：'+(c.enName||''),true);
+  body+=para('2. 公司英文名称：'+(c.enName||'无'),true);
   if((c.enAlts||[]).length)body+=para('　　（备选：'+c.enAlts.join('、')+'）');
   body+=para('3. 经营范围：'+(c.scope||''),true);
   body+=para('4. 注册资本（认缴）：'+(c.capital||'')+' '+(c.currency||''),true);
@@ -1401,22 +1401,20 @@ $('#saveBtn').onclick=async()=>{
     const pad=n=>String(n).padStart(2,'0');
     const stamp=now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate());
     const company=(cn||en||cnAlt&&form.cnAlts.find(v=>String(v||'').trim())||enAlt&&form.enAlts.find(v=>String(v||'').trim())||c.name).replace(/[\\/:*?"<>|]/g,'_');
-    const docTitle=(cn||en||c.name)+' 注册资料';
+    const docTitle=(cn||en||c.name)+' 注册信息';
     const docxBlob=buildDocx(Object.assign({},data,{title:docTitle}));
-    const entries=[{name:'01_注册资料.docx',data:new Uint8Array(await docxBlob.arrayBuffer())}];
+    const entries=[{name:'注册信息.docx',data:new Uint8Array(await docxBlob.arrayBuffer())}];
     data.certs.forEach(p=>{
       const who=safe(p.name||'未填写姓名');
       SLOTS.forEach(s=>{
         const f=p[s.k]; if(!f||!f.data)return;
         const ext=(f.name&&f.name.split('.').pop())||'jpg';
-        entries.push({name:'02_身份证件/'+who+'/'+who+'_'+s.label+'.'+ext,data:base64ToU8(f.data)});
+        entries.push({name:'身份证件/'+who+'/'+who+'_'+s.label+'.'+ext,data:base64ToU8(f.data)});
       });
     });
     data.files.forEach((f,i)=>{
-      const raw=String(f.name||'');
-      const ext=(raw.split('.').pop()||'bin').toLowerCase().slice(0,8);
-      const nm=raw.replace(/\.[^.]*$/,'').replace(/[\\/:*?"<>|]/g,'_')||('文件'+(i+1));
-      entries.push({name:'03_补充文件/'+nm+'.'+ext,data:base64ToU8(f.data)});
+      const nm=String(f.name||'').replace(/[\\/:*?"<>|]/g,'_')||('文件'+(i+1));
+      entries.push({name:nm,data:base64ToU8(f.data)});
     });
     downloadBlob(zipPack(entries),stamp+'_'+company+'_注册.zip');
   }catch(err){alert('生成失败：'+err.message)}
