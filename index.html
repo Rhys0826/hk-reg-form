@@ -995,9 +995,7 @@ function persistDraft(country,data){
     tx.onabort=()=>reject(tx.error||new Error('IndexedDB write aborted'));
   });
 }
-function saveDraft(){
-  const country=form.country,snapshot=storeForm(form);
-  formStore[country]=snapshot;                                // 内存立即可用，切换地区不依赖磁盘写入
+function queueDraftSave(country,snapshot){
   saveQueue=saveQueue.catch(()=>{}).then(async()=>{
     try{
       if(db){await persistDraft(country,snapshot);return}
@@ -1010,6 +1008,15 @@ function saveDraft(){
       }
     }
   });
+}
+function saveDraft(){
+  const country=form.country,snapshot=storeForm(form);
+  formStore[country]=snapshot;                                // 内存立即可用，切换地区不依赖磁盘写入
+  queueDraftSave(country,snapshot);
+}
+function saveBackgroundCountry(country,draft){
+  formStore[country]=storeForm(draft);
+  queueDraftSave(country,formStore[country]);
 }
 async function loadDraft(){
   try{db=await openDraftDB()}catch(err){console.warn('使用本地存储兜底',err)}
@@ -1211,10 +1218,17 @@ function renderCerts(){
 function pickImg(inp){
   const i=+inp.dataset.i,k=inp.dataset.s,f=inp.files&&inp.files[0];
   if(!f)return;
+  const country=form.country,personId=form.certs[i]&&form.certs[i].id;
   const r=new FileReader();
   r.onload=()=>{
-    form.certs[i][k]={name:f.name,type:f.type||'image/jpeg',data:r.result.split(',')[1],thumb:r.result};
-    renderCerts(); saveDraft();
+    const file={name:f.name,type:f.type||'image/jpeg',data:r.result.split(',')[1],thumb:r.result};
+    const idx=form.certs.findIndex(p=>p.id===personId);
+    if(form.country===country&&idx>=0){
+      form.certs[idx][k]=file;renderCerts();saveDraft();
+    }else{
+      const draft=formStore[country],person=draft&&draft.certs.find(p=>p.id===personId);
+      if(person){person[k]=file;saveBackgroundCountry(country,draft)}
+    }
   };
   r.readAsDataURL(f);
 }
@@ -1227,11 +1241,15 @@ function renderFiles(){
   $('#fileList').querySelectorAll('button').forEach(b=>b.onclick=()=>{form.files.splice(+b.dataset.i,1);renderFiles();saveDraft()});
 }
 $('#extraFiles').onchange=e=>{
-  const list=Array.from(e.target.files||[]);
+  const list=Array.from(e.target.files||[]),country=form.country;
   list.forEach(f=>{
     if(f.size>20*1024*1024)return;
     const r=new FileReader();
-    r.onload=()=>{form.files.push({name:f.name,type:f.type||'application/octet-stream',size:f.size,data:r.result.split(',')[1]});renderFiles();saveDraft()};
+    r.onload=()=>{
+      const file={name:f.name,type:f.type||'application/octet-stream',size:f.size,data:r.result.split(',')[1]};
+      if(form.country===country){form.files.push(file);renderFiles();saveDraft()}
+      else if(formStore[country]){formStore[country].files.push(file);saveBackgroundCountry(country,formStore[country])}
+    };
     r.readAsDataURL(f);
   });
   e.target.value='';
