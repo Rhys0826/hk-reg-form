@@ -137,7 +137,20 @@ button{cursor:pointer}
 .g-breath:active{transform:translateY(1px)}
 .g-dots{margin-top:20px;display:flex;align-items:center;gap:9px;height:10px}
 .g-dot{height:9px;border-radius:99px;border:none;padding:0;background:rgba(15,23,42,.2);transition:background .15s,width .15s}
-.g-foot{align-self:flex-start;text-align:left;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--brand2);padding:0 0 18px 32px}
+.g-foot{align-self:flex-start;text-align:left;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--brand2);padding:0 0 18px 32px;display:flex;align-items:center;gap:10px}
+.g-foot .g-logo{height:26px;width:auto;display:block}
+.slot>span{display:flex;align-items:center;justify-content:center}
+.slot-body{position:relative}
+.slot .ph{flex-direction:column;gap:9px}
+.slot-demo{background:#fff;border:1px solid #bfdbfe;color:#2563eb;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:600;cursor:pointer;line-height:1.6}
+.slot-body>img+.slot-demo{position:absolute;right:6px;bottom:6px;z-index:3;box-shadow:0 2px 8px -2px rgba(15,23,42,.18)}
+.slot-demo:hover{background:#dbeafe}
+.demo-mask{position:fixed;inset:0;background:rgba(9,14,26,.72);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
+.demo-mask.open{display:flex}
+.demo-box{background:#fff;border-radius:16px;max-width:min(880px,92vw);max-height:88vh;overflow:auto;padding:14px;position:relative;box-shadow:0 30px 70px -20px rgba(0,0,0,.6)}
+.demo-box img{display:block;width:100%;height:auto;border-radius:10px}
+.demo-close{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(15,23,42,.72);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+.demo-cap{font-size:12px;color:#64748b;text-align:center;padding:8px 4px 2px}
 .g-head h1,.search-wrap,.g-meta,#gDots,.g-foot{opacity:0}
 
 /* ============ 画廊 → 表单 转场 ============ */
@@ -282,9 +295,9 @@ label.fld:first-of-type{margin-top:0}
 .cert-row .cname{display:flex;gap:9px;align-items:end;margin-bottom:11px}
 .cert-row .cname>div{flex:1}
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-.slot{display:block;border:1px dashed #cbd5e1;border-radius:10px;overflow:hidden;text-align:center;background:#fff;cursor:pointer;transition:border-color .15s}
+.slot{display:block;position:relative;border:1px dashed #cbd5e1;border-radius:10px;overflow:hidden;text-align:center;background:#fff;cursor:pointer;transition:border-color .15s}
 .slot:hover{border-color:var(--brand2)}
-.slot>span{display:block;font-size:12px;color:var(--muted);padding:7px 2px;background:#f8fafc}
+.slot>span{display:flex;align-items:center;justify-content:center;position:relative;font-size:12px;color:var(--muted);padding:7px 2px;background:#f8fafc}
 .slot img{width:100%;height:86px;object-fit:cover;display:block}
 .slot .ph{height:86px;display:flex;align-items:center;justify-content:center}
 .slot .ph-btn{
@@ -423,7 +436,15 @@ label.fld:first-of-type{margin-top:0}
     </div>
     <div class="g-dots" id="gDots"></div>
   </div>
-  <div class="g-foot">腾联 TenLink · 企业注册一站式服务</div>
+  <div class="g-foot"><img src="assets/tenlink-logo.png" alt="腾联 TenLink" class="g-logo"><span>腾联 TenLink · 企业注册一站式服务</span></div>
+</div>
+
+<div class="demo-mask" id="demoMask">
+  <div class="demo-box">
+    <button class="demo-close" type="button" aria-label="关闭">×</button>
+    <img id="demoImg" src="" alt="示例图">
+    <div class="demo-cap">示意图仅供参考，请按此要求实拍上传</div>
+  </div>
 </div>
 
 <!-- ================= 表单页 ================= -->
@@ -864,7 +885,7 @@ let form={
   certs:[{id:uid(),name:'',front:null,back:null,hold:null,passport:null}],
   files:[]
 };
-const SLOTS=[{k:'front',label:'身份证正面'},{k:'back',label:'身份证反面'},{k:'hold',label:'手持照片'},{k:'passport',label:'护照'}];
+const SLOTS=[{k:'front',label:'身份证正面'},{k:'back',label:'身份证反面'},{k:'hold',label:'手持身份证照片',demo:'assets/sample-hold-id.svg'},{k:'passport',label:'护照'}];
 const SHARES=['100%','90%','80%','70%','60%','50%','40%','30%','20%','10%'];
 const DRAFT_KEY='tenlink_reg_draft_v1';
 
@@ -1042,13 +1063,15 @@ function renderCerts(){
       (form.certs.length>1?'<button type="button" class="rm-btn" style="margin-top:0" data-i="'+i+'">删除</button>':'')+'</div>'+
       '<div class="slots">'+SLOTS.map(s=>{
         const f=p[s.k];
-        return '<label class="slot"><span>'+s.label+'</span>'+
+        return '<label class="slot"><span>'+s.label+'</span><div class="slot-body">'+
           (f&&f.thumb?'<img src="'+f.thumb+'" alt="'+s.label+'">':'<div class="ph"><span class="ph-btn">点击上传</span></div>')+
-          '<input type="file" accept="image/*" data-i="'+i+'" data-s="'+s.k+'" style="display:none"></label>';
+          (s.demo?'<button type="button" class="slot-demo" data-demo="'+esc(s.demo)+'">查看示例</button>':'')+
+          '</div><input type="file" accept="image/*" data-i="'+i+'" data-s="'+s.k+'" style="display:none"></label>';
       }).join('')+'</div></div>'
   ).join('');
   box.querySelectorAll('.cname input').forEach(s=>s.oninput=()=>{form.certs[+s.dataset.i].name=s.value;saveDraft()});
   box.querySelectorAll('input[type=file]').forEach(s=>s.onchange=()=>pickImg(s));
+  box.querySelectorAll('.slot-demo').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();openDemo(b.getAttribute('data-demo'))});
   box.querySelectorAll('.rm-btn').forEach(b=>b.onclick=()=>{form.certs.splice(+b.dataset.i,1);renderCerts();saveDraft()});
 }
 function pickImg(inp){
@@ -1356,6 +1379,17 @@ $('#saveBtn').onclick=async()=>{
   }catch(err){alert('生成失败：'+err.message)}
   finally{btn.classList.remove('busy');btn.removeAttribute('aria-busy')}
 };
+
+/* ================= 示例图弹层 ================= */
+function openDemo(src){
+  const m=$('#demoMask'),i=$('#demoImg');
+  i.src=src;m.classList.add('open');
+}
+function closeDemo(){$('#demoMask').classList.remove('open')}
+document.addEventListener('click',e=>{
+  if(e.target.closest('.demo-close')||e.target.id==='demoMask')closeDemo();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDemo()});
 
 /* ================= 初始化 ================= */
 $('#countrySelect').innerHTML=COUNTRIES.map(c=>'<option value="'+c.id+'">'+esc(c.name)+' '+esc(c.en)+'</option>').join('');
