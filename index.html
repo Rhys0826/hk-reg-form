@@ -148,7 +148,13 @@ button{cursor:pointer}
 .demo-mask{position:fixed;inset:0;background:rgba(9,14,26,.72);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px}
 .demo-mask.open{display:flex}
 .demo-box{background:#fff;border-radius:16px;max-width:min(880px,92vw);max-height:88vh;overflow:auto;padding:14px;position:relative;box-shadow:0 30px 70px -20px rgba(0,0,0,.6)}
-.demo-box img{display:block;margin:0 auto;max-width:100%;max-height:76vh;width:auto;height:auto;border-radius:10px}
+.demo-grid{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.demo-grid.multi{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.demo-grid.multi .demo-item img{max-height:58vh}
+.demo-item{text-align:center;max-width:100%}
+.demo-item img{display:block;margin:0 auto;max-width:100%;max-height:66vh;width:auto;height:auto;border-radius:10px;border:1px solid var(--line)}
+.demo-item-t{margin-top:10px;font-size:15px;font-weight:700;color:#1e3a8a}
+.demo-item-n{margin-top:4px;font-size:13px;color:#475569;line-height:1.6}
 .demo-close{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(15,23,42,.72);color:#fff;font-size:18px;line-height:1;cursor:pointer}
 .demo-cap{font-size:12px;color:#64748b;text-align:center;padding:8px 4px 2px}
 .g-head h1,.search-wrap,.g-meta,#gDots,.g-foot{opacity:0}
@@ -379,6 +385,9 @@ label.fld:first-of-type{margin-top:0}
   .f-grid .card-3{order:3}
   .f-grid .card-4{order:4}
 }
+@media(max-width:760px){
+  .demo-grid.multi{grid-template-columns:1fr}
+}
 @media(max-width:600px){
   .g-head{padding:18px 18px 0;flex-wrap:wrap;gap:12px}.g-head h1{font-size:17px}
   .search-wrap{margin-left:0;width:100%}.cir-search{width:100%}
@@ -442,8 +451,8 @@ label.fld:first-of-type{margin-top:0}
 <div class="demo-mask" id="demoMask">
   <div class="demo-box">
     <button class="demo-close" type="button" aria-label="关闭">×</button>
-    <img id="demoImg" src="" alt="示例图">
-    <div class="demo-cap">示意图仅供参考，请按此要求实拍上传</div>
+    <div class="demo-grid" id="demoGrid"></div>
+    <div class="demo-cap" id="demoCap"></div>
   </div>
 </div>
 
@@ -525,7 +534,7 @@ label.fld:first-of-type{margin-top:0}
 
     <div class="card-box card-4">
       <h3>四、补充文件</h3>
-      <div class="f-hint" style="margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">其他需要一起提供的文件（如授权书、地址证明、公证件等），可选。<button type="button" class="slot-demo" id="extraDemo" data-demo="assets/sample-authorization.svg">查看授权书示例</button></div>
+      <div class="f-hint" style="margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">其他需要一起提供的文件（如授权书、地址证明、公证件等），可选。<button type="button" class="slot-demo" id="extraDemo" data-demo="auth">查看授权书示例</button></div>
       <label class="uv-btn add-btn" style="display:flex;margin:0 auto" for="extraFiles"><span class="uv-btn-txt">＋ 选择文件（支持 PDF / Word / 图片）</span></label>
       <input id="extraFiles" type="file" multiple style="display:none" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip,.txt">
       <div class="file-list" id="fileList"></div>
@@ -885,7 +894,7 @@ let form={
   certs:[{id:uid(),name:'',front:null,back:null,hold:null,passport:null}],
   files:[]
 };
-const SLOTS=[{k:'front',label:'身份证正面'},{k:'back',label:'身份证反面'},{k:'hold',label:'手持身份证照片',demo:'assets/sample-hold-id.svg'},{k:'passport',label:'护照'}];
+const SLOTS=[{k:'front',label:'身份证正面'},{k:'back',label:'身份证反面'},{k:'hold',label:'手持身份证照片',demo:'hold'},{k:'passport',label:'护照'}];
 const SHARES=['100%','90%','80%','70%','60%','50%','40%','30%','20%','10%'];
 const DRAFT_KEY='tenlink_reg_draft_v1';
 
@@ -1383,15 +1392,23 @@ $('#saveBtn').onclick=async()=>{
 };
 
 /* ================= 示例图弹层 ================= */
-const DEMO_CAP={
-  'assets/sample-hold-id.svg':'示意图仅供参考，请按此要求实拍上传',
-  'assets/sample-authorization.svg':'本模板仅供参照，具体格式以代办机构或律师要求为准'
+const DEMOS={
+  hold:{cap:'示例仅供参考，请按下图要求拍摄',items:[
+    {src:'assets/sample-hold-id.jpg',t:'手持身份证照片',n:'人物头部需完整露出，身份证信息需清晰可见。'}
+  ]},
+  auth:{cap:'示例仅供参考，签字位置请按下列要求处理',items:[
+    {src:'assets/sample-auth-round.jpg',t:'盖小圆章',n:'如授权书盖小圆章，则签字在小圆章旁边，请勿与章印重叠。'},
+    {src:'assets/sample-auth-strip.jpg',t:'盖长条章',n:'如授权书盖长条章，则签字在长条章的虚线上。'}
+  ]}
 };
-function openDemo(src){
-  const m=$('#demoMask'),i=$('#demoImg');
-  i.src=src;
-  const c=m.querySelector('.demo-cap');
-  if(c)c.textContent=DEMO_CAP[src]||'示意图仅供参考';
+function openDemo(key){
+  const d=DEMOS[key]||DEMOS.hold,m=$('#demoMask'),g=$('#demoGrid');
+  g.className='demo-grid'+(d.items.length>1?' multi':'');
+  g.innerHTML=d.items.map(it=>
+    '<div class="demo-item"><img src="'+esc(it.src)+'" alt="'+esc(it.t)+'">'+
+    '<div class="demo-item-t">'+esc(it.t)+'</div>'+
+    '<div class="demo-item-n">'+esc(it.n)+'</div></div>').join('');
+  $('#demoCap').textContent=d.cap;
   m.classList.add('open');
 }
 function closeDemo(){$('#demoMask').classList.remove('open')}
