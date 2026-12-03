@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>腾联 · 公司注册资料收集</title>
 <link rel="preconnect" href="https://rhys0826.github.io" crossorigin>
-<link rel="preload" as="image" href="assets/hk.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/hk.webp" type="image/webp" fetchpriority="high">
 <style>
 @font-face{font-family:"HYDaSong";src:url("assets/hydsong.woff2") format("woff2");font-weight:normal;font-style:normal;font-display:swap}
 :root{
@@ -54,12 +54,12 @@ button{cursor:pointer}
 .cir-search__empty{padding:16px;text-align:center;color:#8a93a3;font-size:13px}
 #stage{position:relative;flex:1;min-height:0;touch-action:none;user-select:none}
 .card{
-  position:absolute; border-radius:20px; overflow:hidden; background:#0f172a;
+  position:absolute; border-radius:20px; overflow:hidden;
+  background:linear-gradient(145deg,#dbe4f0 0%,#eef2f8 55%,#dde5f0 100%);
   cursor:pointer; box-shadow:0 12px 26px -12px rgba(15,23,42,.16);
 }
-.card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;opacity:0;transition:opacity .45s ease}
-.card img.loaded{opacity:1}
-.card{background:linear-gradient(145deg,#1e293b 0%,#0f172a 55%,#243449 100%)}
+.card picture{display:block;width:100%;height:100%}
+.card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .card .shade{
   position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(2,6,23,.04) 30%,rgba(2,6,23,.62) 100%);
@@ -674,12 +674,16 @@ const SCOPE_RISK=[
   COUNTRIES.forEach((c,i)=>{
     const el=document.createElement('div');
     el.className='card';
-    el.innerHTML='<img data-src="'+c.img+'" alt="'+esc(c.name)+'" draggable="false" decoding="async">'+
+    const webp=c.img.replace(/\.jpg$/,'.webp');
+    el.innerHTML='<picture><source srcset="'+webp+'" type="image/webp">'+
+      '<img src="'+c.img+'" alt="'+esc(c.name)+'" draggable="false" decoding="async" loading="eager" fetchpriority="'+(i<4?'high':'low')+'">'+
+      '</picture>'+
       '<div class="shade"></div><div class="sheen"></div>'+
       '<div class="label"><div class="cn">'+esc(c.name)+'</div><div class="en">'+esc(c.en)+'</div></div>';
     stage.appendChild(el); cards.push(el);
     const imgEl=el.querySelector('img');
     imgEl.addEventListener('load',()=>imgEl.classList.add('loaded'));
+    if(imgEl.complete&&imgEl.naturalWidth)imgEl.classList.add('loaded');
     cardRefs.push({el:el, img:imgEl, sheen:el.querySelector('.sheen'), label:el.querySelector('.label'), shadow:''});
 
     const d=document.createElement('button');
@@ -688,11 +692,13 @@ const SCOPE_RISK=[
     $('#gDots').appendChild(d); dots.push(d);
   });
 
-  function preloadAround(idx){
-    const N=COUNTRIES.length;
-    [0,1,-1].forEach(k=>{
-      const i=((idx+k)%N+N)%N, im=cardRefs[i].img;
-      if(im&&!im.getAttribute('src'))im.src=im.dataset.src;
+  // 打开页面就把全部地区图请求下来，滑动时不再出现加载中的空卡
+  function preloadAll(){
+    const supportsWebP=document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp')===0;
+    COUNTRIES.forEach(c=>{
+      const im=new Image();
+      im.decoding='async';
+      im.src=supportsWebP?c.img.replace(/\.jpg$/,'.webp'):c.img;
     });
   }
   function layout(){
@@ -733,7 +739,6 @@ const SCOPE_RISK=[
       const ie=easeOutBack(ip);
       const x=tx*ie, y=ty*ie, rotZ=trot*ie;
       const scale=lerp(0.35,tscale,ie), alpha=talpha*clamp(ip*1.6,0,1);
-      if(ad<=4&&!r.img.getAttribute('src'))r.img.src=r.img.dataset.src;
       r.el.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) rotate('+rotZ.toFixed(2)+'deg) scale('+scale.toFixed(4)+')';
       r.el.style.opacity=alpha.toFixed(3);
       r.el.style.pointerEvents=alpha>0.15?'':'none';
@@ -835,7 +840,7 @@ const SCOPE_RISK=[
   window.addEventListener('resize',()=>{layout();paint()});
   window.gallerySelect=()=>((Math.round(pos)%COUNTRIES.length)+COUNTRIES.length)%COUNTRIES.length;
   window.galleryGoTo=selectCard;
-  layout(); paint(); preloadAround(0);
+  layout(); paint(); preloadAll();
   let introRAF=0;
   function introTick(ts){
     if(!introStart)introStart=ts;
