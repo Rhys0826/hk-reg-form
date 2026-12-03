@@ -30,8 +30,9 @@ button{cursor:pointer}
   display:none; flex-direction:column; height:100vh; height:100dvh; overflow:hidden;
 }
 #galleryView.active{display:flex}
-.g-head{padding:26px 32px 0;display:flex;align-items:center;gap:14px;z-index:30;flex-shrink:0}
-.g-head h1{font-size:21px;font-weight:800;margin:0;letter-spacing:-.01em}
+.g-head{padding:20px 32px 0;display:flex;align-items:center;gap:14px;z-index:30;flex-shrink:0;position:relative}
+.g-head .g-logo{height:78px;width:auto;display:block;flex-shrink:0}
+.g-head h1{font-size:21px;font-weight:800;margin:0;letter-spacing:-.01em;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
 .search-wrap{position:relative;margin-left:auto}
 .cir-search{
   display:inline-flex;align-items:center;gap:10px;width:300px;height:44px;
@@ -137,8 +138,7 @@ button{cursor:pointer}
 .g-breath:active{transform:translateY(1px)}
 .g-dots{margin-top:20px;display:flex;align-items:center;gap:9px;height:10px}
 .g-dot{height:9px;border-radius:99px;border:none;padding:0;background:rgba(15,23,42,.2);transition:background .15s,width .15s}
-.g-foot{align-self:flex-start;text-align:left;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--brand2);padding:0 0 18px 32px;display:flex;align-items:center;gap:10px}
-.g-foot .g-logo{height:26px;width:auto;display:block}
+.g-foot{align-self:flex-start;text-align:left;font-size:13px;font-weight:700;letter-spacing:.02em;color:#223c86;padding:0 0 18px 32px;display:flex;align-items:center;gap:10px}
 .slot>span{display:flex;align-items:center;justify-content:center}
 .slot-body{position:relative}
 .slot .ph{flex-direction:column;gap:9px}
@@ -157,7 +157,7 @@ button{cursor:pointer}
 .demo-item-n{margin-top:4px;font-size:13px;color:#475569;line-height:1.6}
 .demo-close{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(15,23,42,.72);color:#fff;font-size:18px;line-height:1;cursor:pointer}
 .demo-cap{font-size:12px;color:#64748b;text-align:center;padding:8px 4px 2px}
-.g-head h1,.search-wrap,.g-meta,#gDots,.g-foot{opacity:0}
+.g-head h1,.g-head .g-logo,.search-wrap,.g-meta,#gDots,.g-foot{opacity:0}
 
 /* ============ 画廊 → 表单 转场 ============ */
 #galleryView.vt-out #stage{animation:stageOut .48s cubic-bezier(.4,0,.2,1) forwards}
@@ -394,7 +394,9 @@ label.fld:first-of-type{margin-top:0}
   .f-note{margin-left:14px;max-width:none;text-align:left}
 }
 @media(max-width:600px){
-  .g-head{padding:18px 18px 0;flex-wrap:wrap;gap:12px}.g-head h1{font-size:17px}
+  .g-head{padding:16px 18px 0;flex-wrap:wrap;gap:10px;align-items:flex-start}
+  .g-head h1{position:static;transform:none;width:100%;text-align:center;font-size:17px;order:1}
+  .search-wrap{order:2}
   .search-wrap{margin-left:0;width:100%}.cir-search{width:100%}
   .g-info .t{font-size:24px}.g-info .s{font-size:13px}
   .f-wrap{padding:18px 12px 130px}.card-box,.f-head{padding:18px 15px}
@@ -422,6 +424,7 @@ label.fld:first-of-type{margin-top:0}
 <!-- ================= 首页：弧形画廊 ================= -->
 <div id="galleryView" class="view active">
   <div class="g-head">
+    <img src="assets/tenlink-logo.png" alt="腾联 TenLink" class="g-logo">
     <h1>选择注册地区</h1>
     <div class="search-wrap" id="searchWrap">
       <div class="cir-search">
@@ -450,7 +453,7 @@ label.fld:first-of-type{margin-top:0}
     </div>
     <div class="g-dots" id="gDots"></div>
   </div>
-  <div class="g-foot"><img src="assets/tenlink-logo.png" alt="腾联 TenLink" class="g-logo"><span>腾联 TenLink · 企业注册一站式服务</span></div>
+  <div class="g-foot"><span>腾联 TenLink · 企业注册一站式服务</span></div>
 </div>
 
 <div class="demo-mask" id="demoMask">
@@ -799,6 +802,7 @@ const SCOPE_RISK=[
     if(!introDone){
       const f=(a,b)=>clamp((introT-a)/(b-a),0,1);
       $('.g-head h1').style.opacity=f(.20,.42);
+      $('.g-head .g-logo').style.opacity=f(.20,.42);
       $('#searchWrap').style.opacity=f(.38,.60);
       $('.g-meta').style.opacity=f(.50,.78);
       $('#gDots').style.opacity=f(.70,.92);
