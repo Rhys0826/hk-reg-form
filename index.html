@@ -221,6 +221,8 @@ button{cursor:pointer}
 .f-head-row{display:flex;align-items:center;gap:12px;margin-bottom:18px}
 .f-head-row h3{margin:0}
 .f-note{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted);line-height:1.5;text-align:right;max-width:72%}
+.f-hint-inline{display:inline-block;margin:0 0 0 10px;vertical-align:middle}
+.f-note-below{margin:0 0 14px;max-width:none;text-align:left}
 .req{color:var(--danger);font-size:13px;font-weight:700}
 label.fld{display:block;font-size:14px;font-weight:600;margin:16px 0 7px;color:#1e293b}
 label.fld:first-of-type{margin-top:0}
@@ -229,6 +231,8 @@ label.fld:first-of-type{margin-top:0}
   background:#fff;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s
 }
 .f-input::placeholder,.f-textarea::placeholder{color:#64748b;opacity:1}
+/* 所有输入文字的地方统一宋体（镜面层同步，保证风险词标红不错位） */
+input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:"SimSun","宋体",serif}
 /* 风险词镜面高亮：在输入框下方叠一层同字体文本，命中词标红 */
 .hl-wrap{position:relative}
 .hl-mirror{
@@ -499,7 +503,7 @@ label.fld:first-of-type{margin-top:0}
       <div>
         <label class="fld" for="cnName">公司中文名称</label>
         <div class="hl-wrap"><div class="hl-mirror" data-mirror="cnName"></div><input class="f-input hl-input" id="cnName" type="text" autocomplete="off"></div>
-        <button type="button" class="uv-btn alt-add" id="addCnAlt"><span class="uv-btn-txt">＋ 添加备选名称</span></button>
+        <button type="button" class="uv-btn alt-add" id="addCnAlt"><span class="uv-btn-txt">＋ 添加备选名称</span></button><span class="f-hint f-hint-inline">可拟定单中文或单英文或中英双文。</span>
         <div class="alt-list" id="cnAltList"></div>
         <div id="nameRisk"></div>
       </div>
@@ -508,7 +512,6 @@ label.fld:first-of-type{margin-top:0}
         <div class="hl-wrap"><div class="hl-mirror" data-mirror="enName"></div><input class="f-input hl-input" id="enName" type="text" autocomplete="off"></div>
         <button type="button" class="uv-btn alt-add" id="addEnAlt"><span class="uv-btn-txt">＋ 添加备选名称</span></button>
         <div class="alt-list" id="enAltList"></div>
-        <div class="f-hint">可拟定单中文或单英文或中英双文。</div>
       </div>
       </div>
 
@@ -551,10 +554,8 @@ label.fld:first-of-type{margin-top:0}
 
     <div class="f-col">
     <div class="card-box card-3">
-      <div class="f-head-row">
-        <h3>三、身份证件</h3>
-        <span class="f-note">若上传身份证则无需护照，<br>若上传护照则需在原上传手持身份证处上传手持护照</span>
-      </div>
+      <h3>三、身份证件</h3>
+      <div class="f-note f-note-below">若上传身份证则无需护照，<br>若上传护照则需在原上传手持身份证处上传手持护照</div>
       <div id="certs"></div>
       <button class="uv-btn add-btn" id="addCert" type="button"><span class="uv-btn-txt">＋ 新增人员</span></button>
     </div>
@@ -1427,10 +1428,10 @@ $('#saveBtn').onclick=async()=>{
 
 /* ================= 示例图弹层 ================= */
 const DEMOS={
-  hold:{cap:'示例仅供参考，请按下图要求拍摄',items:[
+  hold:{cap:'',items:[
     {src:'assets/sample-hold-id.jpg',t:'手持身份证照片',n:'人物头部需完整露出，身份证信息需清晰可见。'}
   ]},
-  auth:{cap:'示例仅供参考，签字位置请按下列要求处理',items:[
+  auth:{cap:'',items:[
     {src:'assets/sample-auth-round.jpg',t:'盖小圆章',n:'如授权书盖小圆章，则签字在小圆章旁边，请勿与章印重叠。'},
     {src:'assets/sample-auth-strip.jpg',t:'盖长条章',n:'如授权书盖长条章，则签字在长条章的虚线上。'}
   ]}
