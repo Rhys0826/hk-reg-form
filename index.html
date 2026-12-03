@@ -223,6 +223,29 @@ button{cursor:pointer}
 .f-note{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted);line-height:1.5;text-align:right;max-width:72%}
 .f-hint-inline{display:inline-block;margin:0 0 0 10px;vertical-align:middle}
 .f-note-below{margin:0 0 14px;max-width:none;text-align:left}
+/* 地区差异字段：默认隐藏，仅当前地区显示 */
+.hk-only,.bvi-only{display:none}
+#formView.country-hk .hk-only{display:block}
+#formView.country-bvi .bvi-only{display:block}
+#formView.country-bvi .cn-block{display:none}
+#formView.country-bvi .en-block{grid-column:1 / -1}
+.bvi-extra{display:none;grid-template-columns:1fr 1fr;gap:0 20px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+#formView.country-bvi .bvi-extra{display:grid}
+#formView.country-bvi .slots{grid-template-columns:repeat(3,1fr)}
+.branch-btn{position:absolute;right:22px;top:50%;transform:translateY(-50%);padding:.45em 1.3em;font-size:13px}
+.branch-btn:hover{transform:translateY(calc(-50% - 3px))}
+.branch-btn:active{transform:translateY(calc(-50% - 1px))}
+.branch-box{max-width:min(760px,94vw);padding:22px 24px}
+.branch-title{margin:0 0 6px;font-size:19px}
+.branch-note{margin:14px 0}
+.branch-slots{grid-template-columns:repeat(3,1fr)}
+@media(max-width:760px){
+  .branch-btn{right:15px;top:16px;transform:none}
+  .branch-btn:hover{transform:translateY(-3px)}
+  .branch-btn:active{transform:translateY(-1px)}
+  .bvi-extra{grid-template-columns:1fr;gap:12px}
+  .branch-slots{grid-template-columns:1fr}
+}
 .req{color:var(--danger);font-size:13px;font-weight:700}
 label.fld{display:block;font-size:14px;font-weight:600;margin:16px 0 7px;color:#1e293b}
 label.fld:first-of-type{margin-top:0}
@@ -468,6 +491,33 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:"SimS
   </div>
 </div>
 
+<div class="demo-mask" id="branchMask">
+  <div class="demo-box branch-box" role="dialog" aria-modal="true" aria-label="分行注册信息">
+    <button class="demo-close" type="button" id="branchClose" aria-label="关闭">×</button>
+    <h3 class="branch-title">分行注册信息</h3>
+    <div class="f-two branch-grid">
+      <div>
+        <label class="fld" for="branchHqName">总行名称</label>
+        <input class="f-input" id="branchHqName" type="text" autocomplete="off">
+      </div>
+      <div>
+        <label class="fld" for="branchName">分行名称</label>
+        <input class="f-input" id="branchName" type="text" autocomplete="off">
+      </div>
+    </div>
+    <div>
+      <label class="fld" for="branchScope">分行经营范围</label>
+      <textarea class="f-textarea" id="branchScope" autocomplete="off"></textarea>
+    </div>
+    <div class="f-note f-note-below branch-note">若上传身份证则无需护照，<br>若上传护照则需在原上传手持身份证处上传手持护照</div>
+    <div class="slots branch-slots">
+      <label class="slot" for="branchFile_front"><span>身份证正面</span><div class="slot-body" id="branchBody_front"></div><input id="branchFile_front" type="file" accept="image/*" data-s="front" style="display:none"></label>
+      <label class="slot" for="branchFile_back"><span>身份证反面</span><div class="slot-body" id="branchBody_back"></div><input id="branchFile_back" type="file" accept="image/*" data-s="back" style="display:none"></label>
+      <label class="slot" for="branchFile_hold"><span>手持身份证照片</span><div class="slot-body" id="branchBody_hold"></div><input id="branchFile_hold" type="file" accept="image/*" data-s="hold" style="display:none"></label>
+    </div>
+  </div>
+</div>
+
 <!-- ================= 表单页 ================= -->
 <div id="formView" class="view">
   <div class="f-top">
@@ -494,25 +544,40 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:"SimS
   <div class="f-wrap">
     <div class="f-head">
       <h2 id="fTitle">香港公司注册资料收集</h2>
+      <button type="button" class="uv-btn branch-btn" id="branchBtn" aria-haspopup="dialog"><span class="uv-btn-txt">分行注册</span></button>
     </div>
 
     <div class="f-grid">
     <div class="card-box card-1">
       <h3>一、公司注册信息</h3>
       <div class="f-two">
-      <div>
+      <div class="cn-block">
         <label class="fld" for="cnName">公司中文名称</label>
         <div class="hl-wrap"><div class="hl-mirror" data-mirror="cnName"></div><input class="f-input hl-input" id="cnName" type="text" autocomplete="off"></div>
         <button type="button" class="uv-btn alt-add" id="addCnAlt"><span class="uv-btn-txt">＋ 添加备选名称</span></button><span class="f-hint f-hint-inline">可拟定单中文或单英文或中英双文。</span>
         <div class="alt-list" id="cnAltList"></div>
         <div id="nameRisk"></div>
       </div>
-      <div>
+      <div class="en-block">
         <label class="fld" for="enName">公司英文名称</label>
         <div class="hl-wrap"><div class="hl-mirror" data-mirror="enName"></div><input class="f-input hl-input" id="enName" type="text" autocomplete="off"></div>
         <button type="button" class="uv-btn alt-add" id="addEnAlt"><span class="uv-btn-txt">＋ 添加备选名称</span></button>
+        <div class="f-hint bvi-only">备注：如需中文名请联系对接经理。</div>
         <div class="alt-list" id="enAltList"></div>
       </div>
+      </div>
+
+      <div class="bvi-extra">
+        <div>
+          <label class="fld" for="fundsSource">最终受益人的资金来源</label>
+          <input class="f-input" id="fundsSource" type="text" autocomplete="off">
+          <div class="f-hint">例如：担任**公司**职位所得</div>
+        </div>
+        <div>
+          <label class="fld" for="fyEnd">财务年结日</label>
+          <input class="f-input" id="fyEnd" type="text" autocomplete="off">
+          <div class="f-hint">默认12月31日，建议公司财务期间以12个月为一期，即和经济实质周期一致定为周年</div>
+        </div>
       </div>
 
       <div class="f-scope-row">
@@ -520,7 +585,7 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:"SimS
         <label class="fld" for="scope">经营范围 </label>
         <div class="hl-wrap ta"><div class="hl-mirror" data-mirror="scope"></div><textarea class="f-textarea hl-input" id="scope" maxlength="60"></textarea></div>
         <div class="foot-row">
-          <span class="f-hint">含标点符号 30 字以内</span>
+          <span class="f-hint">需具体填写，例如不可只写投资控股、国际贸易等等</span>
           <span class="counter" id="scopeCount">0 / 30</span>
         </div>
         <div id="scopeRisk"></div>
@@ -545,7 +610,7 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:"SimS
 
     <div class="card-box card-4">
       <h3>四、补充文件</h3>
-      <div class="f-hint" style="margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">其他需要一起提供的文件（如授权书、地址证明、公证件等），可选。<button type="button" class="slot-demo" id="extraDemo" data-demo="auth">查看授权书示例</button></div>
+      <div class="f-hint" style="margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">如有需要则补充。其他需要一起提供的文件（如授权书、地址证明、公证件等），可选。<button type="button" class="slot-demo" id="extraDemo" data-demo="auth">查看授权书示例</button></div>
       <label class="uv-btn add-btn" style="display:flex;margin:0 auto" for="extraFiles"><span class="uv-btn-txt">＋ 选择文件（支持 PDF / Word / 图片）</span></label>
       <input id="extraFiles" type="file" multiple style="display:none" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip,.txt">
       <div class="file-list" id="fileList"></div>
@@ -555,7 +620,7 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:"SimS
     <div class="f-col">
     <div class="card-box card-3">
       <h3>三、身份证件</h3>
-      <div class="f-note f-note-below">若上传身份证则无需护照，<br>若上传护照则需在原上传手持身份证处上传手持护照</div>
+      <div class="f-note f-note-below hk-only">若上传身份证则无需护照，<br>若上传护照则需在原上传手持身份证处上传手持护照</div>
       <div id="certs"></div>
       <button class="uv-btn add-btn" id="addCert" type="button"><span class="uv-btn-txt">＋ 新增人员</span></button>
     </div>
@@ -923,18 +988,25 @@ const SCOPE_RISK=[
 
 /* ================= 表单状态：每个地区一套独立资料 ================= */
 const SLOTS=[{k:'front',label:'身份证正面'},{k:'back',label:'身份证反面'},{k:'hold',label:'手持身份证照片',demo:'hold'},{k:'passport',label:'护照'}];
+const BRANCH_SLOTS=[{k:'front',label:'身份证正面'},{k:'back',label:'身份证反面'},{k:'hold',label:'手持身份证照片'}];
+const currentSlots=()=>form.country==='bvi'?SLOTS.filter(s=>s.k!=='hold'):SLOTS;
 const SHARES=['100%','90%','80%','70%','60%','50%','40%','30%','20%','10%'];
 const DRAFT_KEY='tenlink_reg_draft_v2';
 const LEGACY_DRAFT_KEY='tenlink_reg_draft_v1';
 const DB_NAME='tenlink_reg_db',DB_STORE='drafts';
 let db=null,saveQueue=Promise.resolve();
 
+function blankBranch(){
+  return {hqName:'',branchName:'',scope:'',front:null,back:null,hold:null};
+}
 function blankForm(country){
   return {
     country:country, cnName:'',enName:'',cnAlts:[],enAlts:[],scope:'',capital:(CFG[country]||{}).capital||'',
+    fundsSource:'', fyEnd:country==='bvi'?'12月31日':'',
     people:[{id:uid(),position:'董事',name:'',share:'100%'}],
     certs:[{id:uid(),name:'',front:null,back:null,hold:null,passport:null}],
-    files:[]
+    files:[],
+    branch:blankBranch()
   };
 }
 let form=blankForm('hk');
@@ -946,6 +1018,8 @@ function reviveForm(d,country){
   if(!d||typeof d!=='object')return base;
   const out=Object.assign(base,d);
   out.country=country;
+  out.branch=Object.assign(blankBranch(),(d.branch&&typeof d.branch==='object')?d.branch:{});
+  if(country==='bvi'&&!out.fyEnd)out.fyEnd=base.fyEnd;
   if(!Array.isArray(out.people)||!out.people.length)out.people=base.people;
   if(!Array.isArray(out.certs)||!out.certs.length)out.certs=base.certs;
   if(!Array.isArray(out.files))out.files=[];
@@ -956,11 +1030,16 @@ function reviveForm(d,country){
     const f=p[s.k];
     if(f&&f.data&&!f.thumb)f.thumb='data:'+(f.type||'image/jpeg')+';base64,'+f.data;
   }));
+  BRANCH_SLOTS.forEach(s=>{
+    const f=out.branch[s.k];
+    if(f&&f.data&&!f.thumb)f.thumb='data:'+(f.type||'image/jpeg')+';base64,'+f.data;
+  });
   return out;
 }
 function storeForm(src){
   const d=JSON.parse(JSON.stringify(src));
   d.certs.forEach(p=>SLOTS.forEach(s=>{if(p[s.k])delete p[s.k].thumb}));
+  BRANCH_SLOTS.forEach(s=>{if(d.branch&&d.branch[s.k])delete d.branch[s.k].thumb});
   return d;
 }
 function openDraftDB(){
@@ -1077,9 +1156,15 @@ function syncFormToUI(){
   $('#enName').value=form.enName||'';
   $('#scope').value=form.scope||'';
   $('#capital').value=form.capital||CFG[form.country].capital;
+  $('#fundsSource').value=form.fundsSource||'';
+  $('#fyEnd').value=form.fyEnd||'';
   $('#scopeCount').textContent=[...$('#scope').value].length+' / 30';
   $('#scopeCount').className='counter';
-  checkRisk(); renderAlts(); renderPeople(); renderCerts(); renderFiles();
+  checkRisk(); renderAlts(); renderPeople(); renderCerts(); renderFiles(); renderBranch();
+}
+function updateCountryUI(id){
+  $('#formView').classList.remove('country-hk','country-bvi');
+  $('#formView').classList.add(id==='hk'?'country-hk':(id==='bvi'?'country-bvi':'country-other'));
 }
 function setCountry(id){
   const c=CFG[id]; if(!c)return;
@@ -1090,6 +1175,7 @@ function setCountry(id){
     syncFormToUI();
   }
   form.country=id;
+  updateCountryUI(id);
   $('#countrySelect').value=id;
   const cd=$('#countryDrop');
   if(cd){
@@ -1156,7 +1242,7 @@ function renderPeople(){
   ).join('');
   box.querySelectorAll('input').forEach(s=>s.style.cssText='width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 11px;font-size:14px;background:#fff;color:#0f172a;outline:none');
   box.querySelectorAll('[data-k="name"]').forEach(s=>s.oninput=()=>{form.people[+s.dataset.i].name=s.value;saveDraft()});
-  box.querySelectorAll('[data-k="name"]').forEach(s=>s.onblur=()=>{const p=form.people[+s.dataset.i];if(p.name){p.name=toTrad(p.name);s.value=p.name;saveDraft()}});
+  box.querySelectorAll('[data-k="name"]').forEach(s=>s.onblur=()=>{const p=form.people[+s.dataset.i];if(form.country==='hk'&&p.name){p.name=toTrad(p.name);s.value=p.name;saveDraft()}});
   box.querySelectorAll('.share-custom').forEach(s=>s.oninput=()=>{form.people[+s.dataset.i].share=s.value;saveDraft()});
   box.querySelectorAll('.rm-btn').forEach(b=>b.onclick=()=>{form.people.splice(+b.dataset.i,1);renderPeople();saveDraft()});
 }
@@ -1200,7 +1286,7 @@ function renderCerts(){
     '<div class="cert-row"><div class="cname"><div><label style="font-size:12px;color:#475569;display:block;margin-bottom:5px">人员姓名</label>'+
       '<input class="f-input" type="text" value="'+esc(p.name)+'" data-i="'+i+'"></div>'+
       (form.certs.length>1?'<button type="button" class="rm-btn" style="margin-top:0" data-i="'+i+'">删除</button>':'')+'</div>'+
-      '<div class="slots">'+SLOTS.map(s=>{
+      '<div class="slots">'+currentSlots().map(s=>{
         const f=p[s.k],fid='certFile_'+i+'_'+s.k;
         return '<label class="slot" for="'+fid+'"><span>'+s.label+'</span><div class="slot-body">'+
           (f&&f.thumb?'<img src="'+f.thumb+'" alt="'+s.label+'">':'<div class="ph"><span class="ph-btn">点击上传</span></div>')+
@@ -1263,7 +1349,7 @@ function bindText(id,key){
     form[key]=el.value;saveDraft();
     if(id==='cnName'||id==='enName'){syncMirror(el);checkRisk()}
   };
-  el.onblur=()=>{if(el.value&&['cnName','enName','scope'].indexOf(id)>=0){form[key]=toTrad(el.value);el.value=form[key];checkRisk();saveDraft()}};
+  el.onblur=()=>{if(form.country==='hk'&&el.value&&['cnName','enName','scope'].indexOf(id)>=0){form[key]=toTrad(el.value);el.value=form[key];checkRisk();saveDraft()}};
   if(id==='cnName'||id==='enName')el.addEventListener('scroll',()=>syncMirror(el));
 }
 function renderAlts(){
@@ -1280,7 +1366,7 @@ function renderAlts(){
     el.oninput=()=>{form[k][i]=el.value;saveDraft();checkRisk()};
     el.onchange=()=>{form[k][i]=el.value;saveDraft()};
     el.onblur=()=>{
-      if(k==='cnAlts'&&el.value){el.value=toTrad(el.value)}
+      if(k==='cnAlts'&&form.country==='hk'&&el.value){el.value=toTrad(el.value)}
       form[k][i]=el.value;saveDraft();
     };
   });
@@ -1397,19 +1483,64 @@ $('#scope').oninput=function(){
   checkRisk(); saveDraft();
 };
 $('#scope').onblur=function(){
+  if(form.country!=='hk')return;
   if(this.value){const t=toTrad(this.value);if(t!==this.value){this.value=t;this.oninput()}}
 };
 $('#capital').oninput=function(){form.capital=this.value;form._capitalTouched=true;saveDraft()};
+$('#fundsSource').oninput=function(){form.fundsSource=this.value;saveDraft()};
+$('#fyEnd').oninput=function(){form.fyEnd=this.value;saveDraft()};
+
+/* ================= 分行注册 ================= */
+function renderBranch(){
+  const b=form.branch;
+  $('#branchHqName').value=b.hqName||'';
+  $('#branchName').value=b.branchName||'';
+  $('#branchScope').value=b.scope||'';
+  BRANCH_SLOTS.forEach(s=>{
+    const body=$('#branchBody_'+s.k),f=b[s.k];
+    body.innerHTML=f&&f.thumb?'<img src="'+f.thumb+'" alt="'+s.label+'">':'<div class="ph"><span class="ph-btn">点击上传</span></div>';
+  });
+}
+['branchHqName','branchName','branchScope'].forEach(id=>{
+  const key=id==='branchHqName'?'hqName':(id==='branchName'?'branchName':'scope');
+  document.getElementById(id).oninput=function(){form.branch[key]=this.value;saveDraft()};
+});
+function pickBranchImg(inp){
+  const k=inp.dataset.s,f=inp.files&&inp.files[0];
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    form.branch[k]={name:f.name,type:f.type||'image/jpeg',data:r.result.split(',')[1],thumb:r.result};
+    renderBranch(); saveDraft();
+  };
+  r.readAsDataURL(f);
+}
+document.querySelectorAll('#branchFile_front,#branchFile_back,#branchFile_hold').forEach(inp=>{
+  inp.onchange=()=>pickBranchImg(inp);
+});
+function openBranch(){
+  renderBranch();
+  $('#branchMask').classList.add('open');
+}
+function closeBranch(){$('#branchMask').classList.remove('open')}
+$('#branchBtn').onclick=openBranch;
+$('#branchClose').onclick=closeBranch;
+document.addEventListener('click',e=>{
+  if(e.target.id==='branchMask')closeBranch();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('#branchMask').classList.contains('open'))closeBranch();
+});
 
 /* ================= 清空 ================= */
 $('#clearBtn').onclick=()=>{
   const country=form.country;
   if(!confirm('确定清除「'+CFG[country].name+'」板块已填写的内容吗？其他板块的资料不受影响。'))return;
   form=blankForm(country);
-  ['cnName','enName','scope'].forEach(id=>document.getElementById(id).value='');
+  ['cnName','enName','scope','fundsSource','fyEnd'].forEach(id=>document.getElementById(id).value='');
   $('#capital').value=CFG[country].capital;
   $('#scopeCount').textContent='0 / 30'; $('#scopeCount').className='counter';
-  checkRisk(); renderAlts(); renderPeople(); renderCerts(); renderFiles(); saveDraft();
+  checkRisk(); renderAlts(); renderPeople(); renderCerts(); renderFiles(); renderBranch(); saveDraft();
 };
 
 /* ================= 打包：DOCX + ZIP ================= */
@@ -1444,16 +1575,29 @@ function base64ToU8(b64){const s=atob(b64),u=new Uint8Array(s.length);for(let i=
 function buildDocx(data){
   const c=data.company||{},x=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
   const para=(t,b)=>'<w:p><w:r><w:rPr>'+(b?'<w:b/><w:sz w:val="26"/>':'<w:sz w:val="22"/>')+'<w:rFonts w:ascii="Calibri" w:eastAsia="SimSun"/></w:rPr><w:t xml:space="preserve">'+x(t)+'</w:t></w:r></w:p>';
-  let body='';
+  let body='',no=1;
   body+=para(data.title,true)+para('');
-  body+=para('1. 公司中文名称：'+(c.cnName||'无'),true);
-  if((c.cnAlts||[]).length)body+=para('　　（备选：'+c.cnAlts.join('、')+'）');
-  body+=para('2. 公司英文名称：'+(c.enName||'无'),true);
+  if(data.country!=='bvi'){
+    body+=para(no+'. 公司中文名称：'+(c.cnName||'无'),true);
+    if((c.cnAlts||[]).length)body+=para('　　（备选：'+c.cnAlts.join('、')+'）');
+    no++;
+  }
+  body+=para(no+'. 公司英文名称：'+(c.enName||'无'),true);
   if((c.enAlts||[]).length)body+=para('　　（备选：'+c.enAlts.join('、')+'）');
-  body+=para('3. 经营范围：'+(c.scope||''),true);
-  body+=para('4. 注册资本（认缴）：'+(c.capital||'')+' '+(c.currency||''),true);
-  body+=para('5. 职位担任与股份比例：',true);
+  no++;
+  body+=para(no+'. 经营范围：'+(c.scope||''),true);no++;
+  body+=para(no+'. 注册资本（认缴）：'+(c.capital||'')+' '+(c.currency||''),true);no++;
+  if(c.fundsSource){body+=para(no+'. 最终受益人的资金来源：'+c.fundsSource,true);no++}
+  if(c.fyEnd){body+=para(no+'. 财务年结日：'+c.fyEnd,true);no++}
+  body+=para(no+'. 职位担任与股份比例：',true);no++;
   (c.people||[]).forEach((p,i)=>body+=para('　　'+(i+1)+'. 职位：'+(p.position||'')+'　担任人员：'+(p.name||'')+'　股份比例：'+(p.share||'')));
+  const b=data.branch;
+  if(b&&(b.hqName||b.branchName||b.scope)){
+    body+=para(no+'. 分行注册信息：',true);no++;
+    body+=para('　　总行名称：'+(b.hqName||''));
+    body+=para('　　分行名称：'+(b.branchName||''));
+    body+=para('　　分行经营范围：'+(b.scope||''));
+  }
   body+='<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr>';
   const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'</w:body></w:document>';
   const ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>';
@@ -1479,49 +1623,75 @@ $('#saveBtn').onclick=async()=>{
   const cn=$('#cnName').value.trim(),en=$('#enName').value.trim(),scope=$('#scope').value.trim();
   const cnAlt=(form.cnAlts||[]).some(v=>String(v||'').trim());
   const enAlt=(form.enAlts||[]).some(v=>String(v||'').trim());
-  if(!cn&&!en&&!cnAlt&&!enAlt){alert('公司中文名称或英文名称至少填写一项。');highlight('cnName');return}
+  if(form.country==='bvi'){
+    if(!en&&!enAlt){alert('公司英文名称至少填写一项。');highlight('enName');return}
+  }else if(!cn&&!en&&!cnAlt&&!enAlt){alert('公司中文名称或英文名称至少填写一项。');highlight('cnName');return}
   const n=[...scope].length;
   if(n>30){alert('经营范围超过 30 字（当前 '+n+' 字），请修改后再保存。');highlight('scope');return}
   if(!scope){alert('请填写经营范围。');highlight('scope');return}
   if(!form.people.some(p=>p.name&&p.name.trim())){alert('请至少填写一位担任人员的姓名。');focusBox('#people');return}
-  if(!form.certs.some(p=>p.name&&p.name.trim()&&SLOTS.some(s=>p[s.k]))){alert('请至少为一位人员填写姓名并上传身份证件照片。');focusBox('#certs');return}
+  if(!form.certs.some(p=>p.name&&p.name.trim()&&currentSlots().some(s=>p[s.k]))){alert('请至少为一位人员填写姓名并上传身份证件照片。');focusBox('#certs');return}
+  const br=form.branch||{};
+  const branchTouched=String(br.hqName||'').trim()||String(br.branchName||'').trim()||String(br.scope||'').trim()||br.front||br.back||br.hold;
+  if(branchTouched){
+    if(!String(br.hqName||'').trim()){alert('分行注册请填写总行名称。');openBranch();$('#branchHqName').focus();return}
+    if(!String(br.branchName||'').trim()){alert('分行注册请填写分行名称。');openBranch();$('#branchName').focus();return}
+    if(!String(br.scope||'').trim()){alert('分行注册请填写分行经营范围。');openBranch();$('#branchScope').focus();return}
+    if(!br.front||!br.back||!br.hold){alert('分行注册请上传总行董事身份证正面、反面和手持身份证照片。');openBranch();return}
+  }
 
   btn.classList.add('busy'); btn.setAttribute('aria-busy','true');
   try{
     const safe=x=>String(x||'未填写').replace(/[\\/:*?"<>|]/g,'_');
+    const tv=v=>form.country==='hk'?toTrad(v):v;
     const c=CFG[form.country];
     const data={
-      title:c.title,savedAt:new Date().toISOString(),
+      country:form.country,title:c.title,savedAt:new Date().toISOString(),
       company:{
-        cnName:cn?toTrad(cn):'',enName:en?toTrad(en):'',
-        cnAlts:form.cnAlts.map(v=>toTrad(String(v||'').trim())).filter(Boolean),
+        cnName:(form.country!=='bvi'&&cn)?tv(cn):'',enName:en?tv(en):'',
+        cnAlts:form.country==='bvi'?[]:form.cnAlts.map(v=>tv(String(v||'').trim())).filter(Boolean),
         enAlts:form.enAlts.map(v=>String(v||'').trim()).filter(Boolean),
-        scope:toTrad(scope),
+        scope:tv(scope),
         capital:form.capital||c.capital,currency:c.currency,
-        people:form.people.map(p=>({position:p.position,name:toTrad(p.name),share:p.share}))
+        fundsSource:String(form.fundsSource||'').trim(),fyEnd:String(form.fyEnd||'').trim(),
+        people:form.people.map(p=>({position:p.position,name:tv(p.name),share:p.share}))
       },
       certs:form.certs.map(p=>{
-        const o={name:toTrad(p.name)};
+        const o={name:tv(p.name)};
         SLOTS.forEach(s=>{o[s.k]=p[s.k]?{name:p[s.k].name,type:p[s.k].type,data:p[s.k].data}:null});
         return o;
       }),
-      files:form.files
+      files:form.files,
+      branch:{
+        hqName:tv(String(br.hqName||'').trim()),branchName:tv(String(br.branchName||'').trim()),scope:tv(String(br.scope||'').trim()),
+        front:br.front||null,back:br.back||null,hold:br.hold||null
+      }
     };
     const now=new Date();
     const pad=n=>String(n).padStart(2,'0');
     const stamp=now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate());
-    const company=(cn||en||cnAlt&&form.cnAlts.find(v=>String(v||'').trim())||enAlt&&form.enAlts.find(v=>String(v||'').trim())||c.name).replace(/[\\/:*?"<>|]/g,'_');
-    const docTitle=(cn||en||c.name)+' 注册信息';
+    const baseName=form.country==='bvi'
+      ?(en||enAlt&&form.enAlts.find(v=>String(v||'').trim()))
+      :(cn||en||cnAlt&&form.cnAlts.find(v=>String(v||'').trim())||enAlt&&form.enAlts.find(v=>String(v||'').trim()));
+    const company=(baseName||c.name).replace(/[\\/:*?"<>|]/g,'_');
+    const docTitle=((form.country==='bvi'?en:(cn||en))||c.name)+' 注册信息';
     const docxBlob=buildDocx(Object.assign({},data,{title:docTitle}));
     const entries=[{name:'注册信息.docx',data:new Uint8Array(await docxBlob.arrayBuffer())}];
     data.certs.forEach(p=>{
       const who=safe(p.name||'未填写姓名');
-      SLOTS.forEach(s=>{
+      currentSlots().forEach(s=>{
         const f=p[s.k]; if(!f||!f.data)return;
         const ext=(f.name&&f.name.split('.').pop())||'jpg';
         entries.push({name:'身份证件/'+who+'/'+who+'_'+s.label+'.'+ext,data:base64ToU8(f.data)});
       });
     });
+    if(branchTouched){
+      BRANCH_SLOTS.forEach(s=>{
+        const f=br[s.k]; if(!f||!f.data)return;
+        const ext=(f.name&&f.name.split('.').pop())||'jpg';
+        entries.push({name:'分行注册/总行董事_'+s.label+'.'+ext,data:base64ToU8(f.data)});
+      });
+    }
     data.files.forEach((f,i)=>{
       const nm=String(f.name||'').replace(/[\\/:*?"<>|]/g,'_')||('文件'+(i+1));
       entries.push({name:nm,data:base64ToU8(f.data)});
