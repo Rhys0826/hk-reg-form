@@ -10,6 +10,7 @@
 <style>
 @font-face{font-family:"HYDaSong";src:url("assets/hydsong.woff2") format("woff2");font-weight:normal;font-style:normal;font-display:swap}
 @font-face{font-family:"HYDaSongTrad";src:url("assets/hydsong-trad.woff2") format("woff2");font-weight:normal;font-style:normal;font-display:swap}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{
   --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --brand:#1e3a8a;
   --brand2:#2563eb; --bg:#f6f7fa; --danger:#dc2626; --ok:#059669;
@@ -806,7 +807,7 @@ const SCOPE_RISK=[
   let restTimer=0;
   function loadRest(){
     if(restTimer)return;
-    restTimer=setTimeout(()=>{COUNTRIES.forEach((c,i)=>ensureImg(i))},1600);
+    restTimer=setTimeout(()=>{COUNTRIES.forEach((c,i)=>ensureImg(i))},4000);
   }
 
   function layout(){
@@ -1004,7 +1005,7 @@ const SCOPE_RISK=[
     if(im.complete&&im.naturalWidth)res();
     else{im.addEventListener('load',res,{once:true});im.addEventListener('error',res,{once:true})}
   })));
-  Promise.race([imgReady,new Promise(res=>setTimeout(res,3500))]).then(beginIntro);
+  Promise.race([imgReady,new Promise(res=>setTimeout(res,2500))]).then(beginIntro);
   window.replayIntro=()=>{
     cancelAnimationFrame(introRAF);
     introT=0;introStart=0;introDone=false;
