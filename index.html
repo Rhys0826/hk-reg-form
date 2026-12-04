@@ -779,7 +779,7 @@ const SCOPE_RISK=[
   COUNTRIES.forEach((c,i)=>{
     const el=document.createElement('div');
     el.className='card';
-    el.innerHTML='<img src="'+IMG_URI[c.id]+'" alt="'+esc(c.name)+'" draggable="false" decoding="async">'+
+    el.innerHTML='<img data-src="'+IMG_URI[c.id]+'" alt="'+esc(c.name)+'" draggable="false" decoding="async">'+
       '<div class="shade"></div><div class="sheen"></div>'+
       '<div class="label"><div class="cn">'+esc(c.name)+'</div><div class="en">'+esc(c.en)+'</div></div>';
     stage.appendChild(el); cards.push(el);
@@ -793,6 +793,21 @@ const SCOPE_RISK=[
     d.onclick=()=>selectCard(i);
     $('#gDots').appendChild(d); dots.push(d);
   });
+
+  /* 懒加载：只加载当前卡片±3 张，其余入场后 1.6 秒再后台补齐 */
+  function ensureImg(i){
+    const im=cards[i]&&cards[i].querySelector('img');
+    if(im&&im.dataset.src){im.src=im.dataset.src;delete im.dataset.src}
+  }
+  function loadAround(i){
+    const N=COUNTRIES.length;
+    for(let k=-3;k<=3;k++)ensureImg((i+k+N)%N);
+  }
+  let restTimer=0;
+  function loadRest(){
+    if(restTimer)return;
+    restTimer=setTimeout(()=>{COUNTRIES.forEach((c,i)=>ensureImg(i))},1600);
+  }
 
   function layout(){
     const W=stage.clientWidth, H=stage.clientHeight;
@@ -848,6 +863,7 @@ const SCOPE_RISK=[
     if(nearest!==lastNearest){
       const c=COUNTRIES[nearest];
       $('#gTitle').textContent=c.name; $('#gEn').textContent=c.en; $('#gSub').textContent=c.sub;
+      loadAround(nearest);
       lastNearest=nearest;
     }
     let frac=norm-nearest; if(frac>N/2)frac-=N; if(frac<-N/2)frac+=N;
@@ -980,9 +996,11 @@ const SCOPE_RISK=[
   function beginIntro(){
     if(loader.parentNode)loader.remove();
     if(!introRAF&&!introDone)introRAF=requestAnimationFrame(introTick);
+    loadRest();
   }
   const imgReady=Promise.all(cards.map(el=>new Promise(res=>{
     const im=el.querySelector('img');
+    if(im.dataset.src)return res();
     if(im.complete&&im.naturalWidth)res();
     else{im.addEventListener('load',res,{once:true});im.addEventListener('error',res,{once:true})}
   })));
