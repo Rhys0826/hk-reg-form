@@ -235,6 +235,12 @@ button{cursor:pointer}
 #formView.country-bvi .en-block{grid-column:1 / -1}
 .bvi-extra{display:none;grid-template-columns:1fr 1fr;gap:0 20px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
 #formView.country-bvi .bvi-extra{display:grid}
+#formView.country-cayman .bvi-extra{grid-template-columns:1fr}
+#formView.country-cayman .fy-end-row{display:none}
+.ex-cay{display:none}
+#formView.country-cayman .ex-cay{display:inline}
+#formView.country-cayman .ex-gen{display:none}
+#formView.country-cayman #extraDemo{display:none}
 #formView.country-bvi .slots{grid-template-columns:repeat(3,1fr)}
 #formView .branch-btn{position:absolute;right:36px;top:50%;transform:translateY(-50%);padding:.45em 1.3em;font-size:13px;display:none}
 #formView.country-hk .branch-btn{display:inline-flex}
@@ -442,8 +448,9 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:"SimS
   .f-country{width:100%;margin-left:0;justify-content:space-between;font-size:12px}
   .f-country .adrop{width:100%;flex:1;min-width:0}
   .f-country .adrop-trigger{font-size:12px;padding:6px 8px}
-  .g-foot{position:absolute;left:18px;right:18px;bottom:14px;padding:0;font-size:12px;line-height:1.3;justify-content:flex-start}
-  .g-tel{left:18px;right:18px;bottom:34px;font-size:12px;line-height:1.2}
+  .g-foot{position:absolute;left:18px;right:18px;bottom:14px;padding:0;font-size:11px;line-height:1.2;justify-content:space-between;gap:8px}
+  .g-tel{left:18px;right:18px;bottom:15px;font-size:11px;line-height:1.2}
+  @media(max-width:350px){.g-tel{bottom:34px}}
   .g-meta{padding-bottom:62px}
   .cir-search__kbd{display:none}
   .g-head .g-logo{height:48px}
@@ -596,7 +603,7 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:"SimS
           <input class="f-input" id="fundsSource" type="text" autocomplete="off">
           <div class="f-hint">例如：担任**公司**职位所得</div>
         </div>
-        <div>
+        <div class="fy-end-row">
           <label class="fld" for="fyEnd">财务年结日</label>
           <input class="f-input" id="fyEnd" type="text" autocomplete="off">
           <div class="f-hint">默认12月31日，建议公司财务期间以12个月为一期，即和经济实质周期一致定为周年</div>
@@ -632,8 +639,8 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:"SimS
     </div>
 
     <div class="card-box card-4">
-      <h3>四、补充文件</h3>
-      <div class="f-hint" style="margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">如有需要则补充。其他需要一起提供的文件（如授权书、地址证明、公证件等），可选。<button type="button" class="slot-demo" id="extraDemo" data-demo="auth">查看授权书示例</button></div>
+      <h3>四、<span class="ex-gen">补充文件</span><span class="ex-cay">地址证明</span></h3>
+      <div class="f-hint" style="margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="ex-gen">如有需要则补充。其他需要一起提供的文件（如授权书、地址证明、公证件等），可选。</span><span class="ex-cay">请上传最近两个月的地址证明，需同时体现姓名，地址，日期。</span><button type="button" class="slot-demo" id="extraDemo" data-demo="auth">查看授权书示例</button></div>
       <label class="uv-btn add-btn" style="display:flex;margin:0 auto" for="extraFiles"><span class="uv-btn-txt">＋ 选择文件（支持 PDF / Word / 图片）</span></label>
       <input id="extraFiles" type="file" multiple style="display:none" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip,.txt">
       <div class="file-list" id="fileList"></div>
@@ -1051,7 +1058,7 @@ const SCOPE_RISK=[
 /* ================= 表单状态：每个地区一套独立资料 ================= */
 const SLOTS=[{k:'front',label:'身份证正面'},{k:'back',label:'身份证反面'},{k:'hold',label:'手持身份证照片',demo:'hold'},{k:'passport',label:'护照'}];
 const BRANCH_SLOTS=[{k:'front',label:'身份证正面'},{k:'back',label:'身份证反面'},{k:'hold',label:'手持身份证照片'},{k:'passport',label:'护照'}];
-const currentSlots=()=>form.country==='bvi'?SLOTS.filter(s=>s.k!=='hold'):SLOTS;
+const currentSlots=()=>(form.country==='bvi'||form.country==='cayman')?SLOTS.filter(s=>s.k!=='hold'):SLOTS;
 const SHARES=['100%','90%','80%','70%','60%','50%','40%','30%','20%','10%'];
 const DRAFT_KEY='tenlink_reg_draft_v2';
 const LEGACY_DRAFT_KEY='tenlink_reg_draft_v1';
@@ -1225,8 +1232,9 @@ function syncFormToUI(){
   checkRisk(); renderAlts(); renderPeople(); renderCerts(); renderFiles(); renderBranch();
 }
 function updateCountryUI(id){
-  $('#formView').classList.remove('country-hk','country-bvi');
-  $('#formView').classList.add(id==='hk'?'country-hk':(id==='bvi'?'country-bvi':'country-other'));
+  $('#formView').classList.remove('country-hk','country-bvi','country-cayman');
+  $('#formView').classList.add(id==='hk'?'country-hk':((id==='bvi'||id==='cayman')?'country-bvi':'country-other'));
+  if(id==='cayman')$('#formView').classList.add('country-cayman');
 }
 function setCountry(id){
   const c=CFG[id]; if(!c)return;
@@ -1692,7 +1700,7 @@ function buildDocx(data){
   const para=(t,b)=>'<w:p><w:r><w:rPr>'+(b?'<w:b/><w:sz w:val="26"/>':'<w:sz w:val="22"/>')+'<w:rFonts w:ascii="Calibri" w:eastAsia="SimSun"/></w:rPr><w:t xml:space="preserve">'+x(t)+'</w:t></w:r></w:p>';
   let body='',no=1;
   body+=para(data.title,true)+para('');
-  if(data.country!=='bvi'){
+  if(data.country!=='bvi'&&data.country!=='cayman'){
     body+=para(no+'. 公司中文名称：'+(c.cnName||'无'),true);
     if((c.cnAlts||[]).length)body+=para('　　（备选：'+c.cnAlts.join('、')+'）');
     no++;
@@ -1766,7 +1774,7 @@ $('#saveBtn').onclick=async()=>{
   const cn=$('#cnName').value.trim(),en=$('#enName').value.trim(),scope=$('#scope').value.trim();
   const cnAlt=(form.cnAlts||[]).some(v=>String(v||'').trim());
   const enAlt=(form.enAlts||[]).some(v=>String(v||'').trim());
-  if(form.country==='bvi'){
+  if(form.country==='bvi'||form.country==='cayman'){
     if(!en&&!enAlt){alert('公司英文名称至少填写一项。');highlight('enName');return}
   }else if(!cn&&!en&&!cnAlt&&!enAlt){alert('公司中文名称或英文名称至少填写一项。');highlight('cnName');return}
   const n=[...scope].length;
@@ -1783,8 +1791,8 @@ $('#saveBtn').onclick=async()=>{
     const data={
       country:form.country,title:c.title,savedAt:new Date().toISOString(),
       company:{
-        cnName:(form.country!=='bvi'&&cn)?tv(cn):'',enName:en?tv(en):'',
-        cnAlts:form.country==='bvi'?[]:form.cnAlts.map(v=>tv(String(v||'').trim())).filter(Boolean),
+        cnName:((form.country!=='bvi'&&form.country!=='cayman')&&cn)?tv(cn):'',enName:en?tv(en):'',
+        cnAlts:(form.country==='bvi'||form.country==='cayman')?[]:form.cnAlts.map(v=>tv(String(v||'').trim())).filter(Boolean),
         enAlts:form.enAlts.map(v=>String(v||'').trim()).filter(Boolean),
         scope:tv(scope),
         capital:form.capital||c.capital,currency:c.currency,
