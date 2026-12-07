@@ -271,6 +271,21 @@ button{cursor:pointer}
 .ssic-chip b{color:#1d4ed8;font-weight:700;white-space:nowrap}
 .ssic-chip span{flex:1}
 .ssic-x{flex:none;width:22px;height:22px;border:none;border-radius:50%;background:#dbe7ff;color:#1e4fd8;font-size:14px;line-height:1;cursor:pointer}
+.ssic-row{display:flex;gap:8px;align-items:center}
+#ssicPick{position:relative}
+#ssicInput{flex:1;width:auto;min-width:0}
+.ssic-browse{flex:none;border:1px solid var(--line,#dde6f0);background:#f5f8fc;color:#2563eb;font-weight:600;font-size:13px;border-radius:10px;padding:10px 14px;cursor:pointer;white-space:nowrap}
+.ssic-browse:hover{background:#eef4ff}
+.ssic-panel{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line,#dde6f0);border-radius:12px;box-shadow:0 12px 30px rgba(15,40,80,.16);z-index:40;display:none}
+.ssic-panel.open{display:block}
+.ssic-panel-head{position:sticky;top:0;background:#fff;padding:10px;border-bottom:1px solid #eef2f7;z-index:2}
+.ssic-hot{padding:6px 10px 4px;border-bottom:1px dashed #e3eaf3}
+.ssic-hot-title{font-size:12px;color:#64748b;margin:2px 2px 6px}
+.ssic-hot-list{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:8px}
+.ssic-hot-item{font-size:12px;padding:5px 9px;border-radius:999px;background:#eef4ff;border:1px solid #c9dcff;color:#1d4ed8;cursor:pointer;line-height:1.35}
+.ssic-hot-item:hover{background:#dbeafe}
+.ssic-hot-item.sel{background:#e2e8f0;color:#94a3b8;border-color:#cbd5e1;pointer-events:none}
+.ssic-all{max-height:300px;overflow:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}
 #formView.country-cayman .ex-cay{display:inline}
 #formView.country-cayman .ex-gen{display:none}
 #formView.country-cayman #extraDemo{display:none}
@@ -654,9 +669,20 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:"SimS
         </div>
         <div id="scopeRisk" class="scope-default"></div>
         <div id="ssicPick" class="sgp-only">
-          <div class="ssic-row"><input class="f-input" id="ssicInput" type="text" inputmode="numeric" placeholder="输入营业范围编号，如 01111" autocomplete="off"></div>
+          <div class="ssic-row">
+            <input class="f-input" id="ssicInput" type="text" inputmode="numeric" placeholder="输入营业范围编号，如 01111" autocomplete="off">
+            <button type="button" class="ssic-browse" id="ssicBrowse">全部营业范围</button>
+          </div>
           <div id="ssicList" class="ssic-list"></div>
           <div id="ssicChips" class="ssic-chips"></div>
+          <div id="ssicPanel" class="ssic-panel">
+            <div class="ssic-panel-head"><input class="f-input" id="ssicSearch" type="text" placeholder="搜索营业范围关键词或编号" autocomplete="off"></div>
+            <div class="ssic-hot">
+              <div class="ssic-hot-title">热门营业范围（点击直接选择）</div>
+              <div id="ssicHotList" class="ssic-hot-list"></div>
+            </div>
+            <div id="ssicAllList" class="ssic-all"></div>
+          </div>
         </div>
       </div>
       <div>
@@ -1139,7 +1165,56 @@ function renderSgpScope(){
   });
   if(form.country==='singapore')form.scope=sgpChips().join('；');
 }
-function syncSgpScope(){renderSgpScope();saveDraft();}
+function syncSgpScope(){renderSgpScope();refreshSsicPanel();saveDraft();}
+function tryAddScope(code,name){
+  const chips=sgpChips();
+  if(chips.some(t=>String(t).indexOf(code)===0))return;
+  if(chips.length>=2){alert('营业范围已达上限');return;}
+  chips.push(code+name);
+  const inp=document.getElementById('ssicInput');if(inp)inp.value='';
+  const se=document.getElementById('ssicSearch');if(se)se.value='';
+  syncSgpScope();
+  renderSgpList();
+}
+const SSIC_HOT=[['62011','软件及应用程序开发（游戏及网络安全除外）'],['62021','信息技术咨询（网络安全除外）'],['70201','管理咨询服务'],['46900','无主导产品的多种商品批发贸易'],['73100','广告活动'],['56200','餐饮服务商']];
+function renderSsicHot(){
+  const el=document.getElementById('ssicHotList');if(!el)return;
+  el.textContent='';
+  SSIC_HOT.forEach(it=>{
+    const s=document.createElement('button');s.type='button';s.className='ssic-hot-item';
+    s.textContent=it[0]+' '+(it[1].length>16?it[1].slice(0,16)+'…':it[1]);
+    if(sgpChips().some(t=>String(t).indexOf(it[0])===0))s.classList.add('sel');
+    s.onclick=()=>tryAddScope(it[0],it[1]);
+    el.appendChild(s);
+  });
+}
+function renderSsicAll(){
+  const el=document.getElementById('ssicAllList');if(!el)return;
+  const q=(document.getElementById('ssicSearch').value||'').trim();
+  let res=SSIC;
+  if(q){const isCode=/^\d{1,5}$/.test(q);res=SSIC.filter(it=>isCode?it[0].startsWith(q):it[1].indexOf(q)>=0);}
+  el.textContent='';
+  if(!res.length){const d=document.createElement('div');d.className='ssic-item';d.style.color='#94a3b8';d.textContent='未找到匹配的营业范围';el.appendChild(d);return;}
+  res.forEach(it=>{
+    const d=document.createElement('div');d.className='ssic-item';
+    const b=document.createElement('b');b.textContent=it[0];
+    d.appendChild(b);d.appendChild(document.createTextNode(' '+it[1]));
+    if(sgpChips().some(t=>String(t).indexOf(it[0])===0)){d.style.color='#94a3b8';d.style.pointerEvents='none';}
+    else d.onclick=()=>tryAddScope(it[0],it[1]);
+    el.appendChild(d);
+  });
+}
+function refreshSsicPanel(){
+  const p=document.getElementById('ssicPanel');
+  if(!p||!p.classList.contains('open'))return;
+  renderSsicHot();renderSsicAll();
+}
+function toggleSsicPanel(force){
+  const p=document.getElementById('ssicPanel');if(!p)return;
+  const open=force!==undefined?force:!p.classList.contains('open');
+  p.classList.toggle('open',open);
+  if(open){const l=document.getElementById('ssicList');if(l)l.classList.remove('open');renderSsicHot();renderSsicAll();}
+}
 function ssicSuggest(q){
   q=String(q||'').trim();if(!q)return[];
   const isCode=/^\d{1,5}$/.test(q);const out=[];
@@ -1157,28 +1232,30 @@ function renderSgpList(){
     const d=document.createElement('div');d.className='ssic-item';
     const b=document.createElement('b');b.textContent=it[0];
     d.appendChild(b);d.appendChild(document.createTextNode(' '+it[1]));
-    d.onclick=()=>{
-      const chips=sgpChips();
-      const inp=document.getElementById('ssicInput');
-      if(chips.some(t=>String(t).indexOf(it[0])===0)){inp.value='';renderSgpList();return;}
-      if(chips.length>=2){list.classList.remove('open');inp.value='';alert('营业范围已达上限');return;}
-      chips.push(it[0]+it[1]);syncSgpScope();
-      inp.value='';renderSgpList();inp.focus();
-    };
+    d.onclick=()=>{tryAddScope(it[0],it[1]);inp.focus();};
     list.appendChild(d);
   });
   list.classList.add('open');
 }
 (function(){
   const inp=document.getElementById('ssicInput');if(!inp)return;
-  inp.addEventListener('input',renderSgpList);
-  inp.addEventListener('focus',renderSgpList);
+  inp.addEventListener('input',()=>{toggleSsicPanel(false);renderSgpList();});
+  inp.addEventListener('focus',()=>{toggleSsicPanel(false);renderSgpList();});
   inp.addEventListener('keydown',e=>{
     if(e.key==='Enter'){e.preventDefault();const l=document.getElementById('ssicList');const f=l&&l.querySelector('.ssic-item');if(f)f.click();}
     if(e.key==='Escape'){const l=document.getElementById('ssicList');if(l)l.classList.remove('open');}
   });
+  const bb=document.getElementById('ssicBrowse');
+  if(bb)bb.addEventListener('click',e=>{e.stopPropagation();toggleSsicPanel();});
+  const se=document.getElementById('ssicSearch');
+  if(se)se.addEventListener('input',renderSsicAll);
   document.addEventListener('click',e=>{
-    if(!e.target.closest('#ssicPick')){const l=document.getElementById('ssicList');if(l)l.classList.remove('open');}
+    const t=e.target;
+    if(t&&t.nodeType===1&&!t.isConnected)return;
+    if(!t.closest('#ssicPick')){
+      const l=document.getElementById('ssicList');if(l)l.classList.remove('open');
+      const p=document.getElementById('ssicPanel');if(p)p.classList.remove('open');
+    }
   });
 })();
 
