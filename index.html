@@ -238,7 +238,15 @@ button{cursor:pointer}
 #formView.country-cayman .bvi-extra{grid-template-columns:1fr}
 #formView.country-cayman .fy-end-row{display:none}
 .ex-cay{display:none}
-.ex-sgp,.ex-bvi{display:none}
+.ex-sgp,.ex-bvi,.ex-us{display:none}
+.us-only{display:none}
+#formView.country-us .us-only{display:block}
+#formView.country-us .cn-block{display:none}
+#formView.country-us .en-block{grid-column:1/-1}
+#formView.country-us .ex-gen{display:none}
+#formView.country-us .ex-us{display:inline}
+#formView.country-us .scope-hint{display:none}
+#formView.country-us #extraDemo{display:none}
 .sgp-only{display:none}
 #formView.country-singapore .sgp-only{display:block}
 #formView.country-singapore .cn-block{display:none}
@@ -250,7 +258,7 @@ button{cursor:pointer}
 #formView.country-bvi:not(.country-cayman) .ex-gen{display:none}
 #formView.country-cayman .ex-cay{display:inline}
 #formView.country-singapore #extraDemo,#formView.country-bvi:not(.country-cayman) #extraDemo{display:none}
-.f-hint .ex-cay,.f-hint .ex-sgp,.f-hint .ex-bvi{color:#e02020;font-weight:800;font-size:17px;line-height:1.45}
+.f-hint .ex-cay,.f-hint .ex-sgp,.f-hint .ex-bvi,.f-hint .ex-us{color:#e02020;font-weight:800;font-size:17px;line-height:1.45}
 .ssic-row{position:relative}
 #ssicInput{width:100%}
 .ssic-list{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line,#dde6f0);border-radius:10px;box-shadow:0 10px 24px rgba(15,40,80,.14);max-height:210px;overflow:auto;z-index:30;display:none}
@@ -267,7 +275,7 @@ button{cursor:pointer}
 #formView.country-cayman .ex-gen{display:none}
 #formView.country-cayman #extraDemo{display:none}
 #formView.country-bvi .slots{grid-template-columns:repeat(3,1fr)}
-#formView .branch-btn{position:absolute;right:36px;top:50%;transform:translateY(-50%);padding:.45em 1.3em;font-size:13px;display:none}
+#formView .branch-btn{position:absolute;right:36px;top:50%;transform:translateY(-50%);padding:.45em 1.3em;font-size:13px;display:none;z-index:3}
 #formView.country-hk .branch-btn{display:inline-flex}
 .branch-btn:hover{transform:translateY(calc(-50% - 3px))}
 .branch-btn:active{transform:translateY(calc(-50% - 1px))}
@@ -641,7 +649,7 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:"SimS
         <label class="fld" for="scope"><span class="ex-gen">经营范围 </span><span class="ex-sgp">营业范围 </span></label>
         <div class="hl-wrap ta scope-default"><div class="hl-mirror" data-mirror="scope"></div><textarea class="f-textarea hl-input" id="scope" maxlength="60"></textarea></div>
         <div class="foot-row scope-default">
-          <span class="f-hint">需具体填写，例如不可只写投资控股、国际贸易等等</span>
+          <span class="f-hint scope-hint">需具体填写，例如不可只写投资控股、国际贸易等等</span>
           <span class="counter" id="scopeCount">0 / 30</span>
         </div>
         <div id="scopeRisk" class="scope-default"></div>
@@ -657,6 +665,7 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:"SimS
           <input class="f-input" id="capital" type="text" inputmode="numeric" placeholder="请输入注册资本">
           <span class="cap-unit" id="capUnit">HKD</span>
         </div>
+        <div class="f-hint us-only">备注：各州默认注册资本不同，请按需填写。</div>
       </div>
       </div>
 
@@ -670,8 +679,8 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:"SimS
     </div>
 
     <div class="card-box card-4">
-      <h3>四、<span class="ex-gen">补充文件</span><span class="ex-cay">地址证明</span><span class="ex-bvi">地址证明</span><span class="ex-sgp">地址证明</span></h3>
-      <div class="f-hint" style="margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="ex-gen">如有需要则补充。其他需要一起提供的文件（如授权书、地址证明、公证件等），可选。</span><span class="ex-cay">开曼注册必须上传近两个月的地址证明，需同时体现姓名，地址，日期。</span><span class="ex-bvi">BVI注册必须上传近两个月的地址证明，需同时体现姓名，地址，日期。</span><span class="ex-sgp">新加坡注册必须上传近两个月的地址证明，需同时体现姓名，地址，日期。</span><button type="button" class="slot-demo" id="extraDemo" data-demo="auth">查看授权书示例</button></div>
+      <h3>四、<span class="ex-gen">补充文件</span><span class="ex-cay">地址证明</span><span class="ex-bvi">地址证明</span><span class="ex-sgp">地址证明</span><span class="ex-us">地址证明</span></h3>
+      <div class="f-hint" style="margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="ex-gen">如有需要则补充。其他需要一起提供的文件（如授权书、地址证明、公证件等），可选。</span><span class="ex-cay">开曼注册必须上传近两个月的地址证明，需同时体现姓名，地址，日期。</span><span class="ex-bvi">BVI注册必须上传近两个月的地址证明，需同时体现姓名，地址，日期。</span><span class="ex-sgp">新加坡公司注册必须上传近两个月的地址证明，需同时体现姓名，地址，日期。</span><span class="ex-us">美国公司注册必须上传近三个月的地址证明，需同时体现姓名，地址，日期。</span><button type="button" class="slot-demo" id="extraDemo" data-demo="auth">查看授权书示例</button></div>
       <label class="uv-btn add-btn" style="display:flex;margin:0 auto" for="extraFiles"><span class="uv-btn-txt">＋ 选择文件（支持 PDF / Word / 图片）</span></label>
       <input id="extraFiles" type="file" multiple style="display:none" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip,.txt">
       <div class="file-list" id="fileList"></div>
@@ -729,12 +738,12 @@ function focusBox(sel){
 /* ================= 国家配置 ================= */
 const IMG_URI={hk:'assets/hk.webp',bvi:'assets/bvi.webp',cayman:'assets/cayman.webp',singapore:'assets/singapore.webp',us:'assets/us.webp',vn:'assets/vn.webp',fr:'assets/fr.webp',nl:'assets/nl.webp',my:'assets/my.webp',mo:'assets/mo.webp',uk:'assets/uk.webp',jp:'assets/jp.webp',nz:'assets/nz.webp',ae:'assets/ae.webp',ru:'assets/ru.webp',kr:'assets/kr.webp',sc:'assets/sc.webp',ca:'assets/ca.webp',tr:'assets/tr.webp',ph:'assets/ph.webp',au:'assets/au.webp',mh:'assets/mh.webp',ie:'assets/ie.webp',th:'assets/th.webp',ws:'assets/ws.webp',mu:'assets/mu.webp'};
 const COUNTRIES = [
-  {id:'hk',       name:'香港',     en:'Hong Kong, China',        img:'assets/hk.jpg',       sub:'维港之夜，连接世界的国际桥头堡',   currency:'HKD', capital:'10000',   title:'香港公司注册资料收集'},
-  {id:'bvi',      name:'BVI',      en:'British Virgin Islands',  img:'assets/bvi.jpg',      sub:'加勒比碧海，离岸架构的经典选择',   currency:'USD', capital:'50000',   title:'BVI 公司注册资料收集'},
-  {id:'cayman',   name:'开曼',     en:'Cayman Islands',          img:'assets/cayman.jpg',   sub:'蓝洞之境，基金与控股的高地',       currency:'USD', capital:'50000',   title:'开曼公司注册资料收集'},
-  {id:'singapore',name:'新加坡',   en:'Singapore',               img:'assets/singapore.jpg',sub:'花园城市，东南亚总部枢纽',         currency:'SGD', capital:'10000',   title:'新加坡公司注册资料收集'},
+  {id:'hk',       name:'香港',     en:'Hong Kong, China',        img:'assets/hk.jpg',       sub:'维港之夜，连接世界的国际桥头堡',   currency:'HKD', capital:'10000',   title:'香港公司注册资料收集（普通有限公司）'},
+  {id:'bvi',      name:'BVI',      en:'British Virgin Islands',  img:'assets/bvi.jpg',      sub:'加勒比碧海，离岸架构的经典选择',   currency:'USD', capital:'50000',   title:'BVI 公司注册资料收集（BC公司）'},
+  {id:'cayman',   name:'开曼',     en:'Cayman Islands',          img:'assets/cayman.jpg',   sub:'蓝洞之境，基金与控股的高地',       currency:'USD', capital:'50000',   title:'开曼公司注册资料收集（EC公司）'},
+  {id:'singapore',name:'新加坡',   en:'Singapore',               img:'assets/singapore.jpg',sub:'花园城市，东南亚总部枢纽',         currency:'SGD', capital:'10000',   title:'新加坡公司注册资料收集（普通公司）'},
   {id:'us',       name:'美国',     en:'United States',           img:'assets/us.jpg',       sub:'自由之地，全球最大的消费市场',     currency:'USD', capital:'1000',    title:'美国公司注册资料收集'},
-  {id:'vn',       name:'越南',     en:'Vietnam',                 img:'assets/vn.jpg',       sub:'下龙湾畔，制造业转移新热土',       currency:'VND', capital:'100000000',title:'越南公司注册资料收集'},
+  {id:'vn',       name:'越南',     en:'Vietnam',                 img:'assets/vn.jpg',       sub:'下龙湾畔，制造业转移新热土',       currency:'VND', capital:'100000000',title:'越南公司注册资料收集（胡志明非生产公司）'},
   {id:'fr',       name:'法国',     en:'France',                  img:'assets/fr.jpg',       sub:'浪漫巴黎，通往欧洲的门户',         currency:'EUR', capital:'1000',    title:'法国公司注册资料收集'},
   {id:'nl',       name:'荷兰',     en:'Netherlands',             img:'assets/nl.jpg',       sub:'运河之城，欧盟创业枢纽',           currency:'EUR', capital:'18000',   title:'荷兰公司注册资料收集'},
   {id:'my',       name:'马来西亚', en:'Malaysia',                img:'assets/my.jpg',       sub:'双子塔下，东南亚桥头堡',           currency:'MYR', capital:'1000',    title:'马来西亚公司注册资料收集'},
@@ -1325,7 +1334,7 @@ function syncFormToUI(){
 }
 function updateCountryUI(id){
   $('#formView').classList.remove('country-hk','country-bvi','country-cayman','country-singapore');
-  $('#formView').classList.add(id==='hk'?'country-hk':((id==='bvi'||id==='cayman')?'country-bvi':(id==='singapore'?'country-singapore':'country-other')));
+  $('#formView').classList.add(id==='hk'?'country-hk':((id==='bvi'||id==='cayman')?'country-bvi':(id==='singapore'?'country-singapore':(id==='us'?'country-us':'country-other'))));
   if(id==='cayman')$('#formView').classList.add('country-cayman');
   if(id==='singapore')renderSgpScope();
 }
@@ -1793,7 +1802,7 @@ function buildDocx(data){
   const para=(t,b)=>'<w:p><w:r><w:rPr>'+(b?'<w:b/><w:sz w:val="26"/>':'<w:sz w:val="22"/>')+'<w:rFonts w:ascii="Calibri" w:eastAsia="SimSun"/></w:rPr><w:t xml:space="preserve">'+x(t)+'</w:t></w:r></w:p>';
   let body='',no=1;
   body+=para(data.title,true)+para('');
-  if(data.country!=='bvi'&&data.country!=='cayman'&&data.country!=='singapore'){
+  if(data.country!=='bvi'&&data.country!=='cayman'&&data.country!=='singapore'&&data.country!=='us'){
     body+=para(no+'. 公司中文名称：'+(c.cnName||'无'),true);
     if((c.cnAlts||[]).length)body+=para('　　（备选：'+c.cnAlts.join('、')+'）');
     no++;
@@ -1889,8 +1898,8 @@ $('#saveBtn').onclick=async()=>{
     const data={
       country:form.country,title:c.title,savedAt:new Date().toISOString(),
       company:{
-        cnName:((form.country!=='bvi'&&form.country!=='cayman'&&form.country!=='singapore')&&cn)?tv(cn):'',enName:en?tv(en):'',
-        cnAlts:(form.country==='bvi'||form.country==='cayman'||form.country==='singapore')?[]:form.cnAlts.map(v=>tv(String(v||'').trim())).filter(Boolean),
+        cnName:((form.country!=='bvi'&&form.country!=='cayman'&&form.country!=='singapore'&&form.country!=='us')&&cn)?tv(cn):'',enName:en?tv(en):'',
+        cnAlts:(form.country==='bvi'||form.country==='cayman'||form.country==='singapore'||form.country==='us')?[]:form.cnAlts.map(v=>tv(String(v||'').trim())).filter(Boolean),
         enAlts:form.enAlts.map(v=>String(v||'').trim()).filter(Boolean),
         scope:tv(scope),
         capital:form.capital||c.capital,currency:c.currency,
