@@ -1462,7 +1462,7 @@ function syncFormToUI(){
   checkRisk(); renderAlts(); renderPeople(); renderCerts(); renderFiles(); renderBranch();
 }
 function updateCountryUI(id){
-  $('#formView').classList.remove('country-hk','country-bvi','country-cayman','country-singapore');
+  $('#formView').classList.remove('country-hk','country-bvi','country-cayman','country-singapore','country-us','country-other');
   $('#formView').classList.add(id==='hk'?'country-hk':((id==='bvi'||id==='cayman')?'country-bvi':(id==='singapore'?'country-singapore':(id==='us'?'country-us':'country-other'))));
   if(id==='cayman')$('#formView').classList.add('country-cayman');
   if(id==='singapore')renderSgpScope();
