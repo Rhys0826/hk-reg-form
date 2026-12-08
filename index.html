@@ -290,7 +290,7 @@ button{cursor:pointer}
 #formView.country-cayman .ex-gen{display:none}
 #formView.country-cayman #extraDemo{display:none}
 #formView.country-bvi .slots{grid-template-columns:repeat(3,1fr)}
-#formView .branch-btn{padding:.45em 1.3em;font-size:13px;display:none;z-index:3}
+#formView .branch-btn{padding:.45em 1.3em;font-size:13px;font-weight:600;display:none;z-index:3}
 #formView.country-hk .branch-btn{display:inline-flex}
 .branch-btn:hover{transform:translateY(-3px)}
 .branch-btn:active{transform:translateY(-1px)}
@@ -315,8 +315,8 @@ label.fld:first-of-type{margin-top:0}
   background:#fff;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s
 }
 .f-input::placeholder,.f-textarea::placeholder{color:#64748b;opacity:1}
-/* 所有输入文字的地方统一宋体（镜面层同步，保证风险词标红不错位） */
-input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:"SimSun","宋体",serif}
+/* 输入区与镜面层跟随全站统一字体（同字体栈保证风险词标红不错位） */
+input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:inherit}
 /* 风险词镜面高亮：在输入框下方叠一层同字体文本，命中词标红 */
 .hl-wrap{position:relative}
 .hl-mirror{
