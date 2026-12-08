@@ -842,11 +842,7 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:inher
           <div><label class="fld" for="corpCn">控股公司中文名称</label><input class="f-input" id="corpCn" type="text" placeholder="请输入控股公司中文名称"></div>
           <div><label class="fld" for="corpEn">控股公司英文名称</label><input class="f-input" id="corpEn" type="text" placeholder="请输入控股公司英文名称"></div>
         </div>
-        <div class="f-two">
-          <div><label class="fld" for="corpRegNo">公司注册编号</label><input class="f-input" id="corpRegNo" type="text" placeholder="请输入公司注册编号"></div>
-          <div><label class="fld" for="corpAddr">注册地址</label><input class="f-input" id="corpAddr" type="text" placeholder="请输入注册地址"></div>
-        </div>
-        <label class="fld">公司注册证书等文件上传</label>
+        <label class="fld">公司注册证书等文件上传 <span style="font-size:13px;font-weight:600;color:#64748b">（具体文件请询问对接经理）</span></label>
         <label class="uv-btn add-btn" style="display:flex;margin:0 auto" for="corpFiles"><span class="uv-btn-txt">＋ 选择文件（支持 PDF / Word / 图片）</span></label>
         <input id="corpFiles" type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" style="display:none">
         <div class="file-list" id="corpList"></div>
@@ -856,7 +852,7 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:inher
 
     <div class="f-col">
     <div class="card-box card-2">
-      <h3>二、职位担任与股份比例 </h3>
+      <h3 id="posSecTitle">二、职位担任与股份比例 </h3>
       <div id="people"></div>
       <button class="uv-btn add-btn" id="addPerson" type="button"><span class="uv-btn-txt">＋ 新增人员</span></button>
     </div>
@@ -873,7 +869,7 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:inher
     <div class="f-col">
     <div class="card-box card-3">
       <h3>三、身份证件</h3>
-      <div class="f-note f-note-below hk-only">所有持有股份的人员都要提供<br>若上传身份证则无需护照，<br>若上传护照则需在原上传手持身份证处上传手持护照</div>
+      <div class="f-note f-note-below hk-only" id="certNote">所有持有股份的人员都要提供<br>若上传身份证则无需护照，<br>若上传护照则需在原上传手持身份证处上传手持护照</div>
       <div id="certs"></div>
       <button class="uv-btn add-btn" id="addCert" type="button"><span class="uv-btn-txt">＋ 新增人员</span></button>
     </div>
@@ -1319,7 +1315,7 @@ function blankForm(country){
     branch:blankBranch(),
     usType:'c',
     holdType:'person',
-    holdCorp:{cn:'',en:'',regNo:'',addr:'',files:[]},
+    holdCorp:{cn:'',en:'',files:[]},
     hkx:{}
   };
 }
@@ -1444,7 +1440,7 @@ function reviveForm(d,country){
   out.country=country;
   out.usType=(d.usType==='llc')?'llc':'c';
   out.holdType=(d.holdType==='company')?'company':'person';
-  out.holdCorp=(d.holdCorp&&typeof d.holdCorp==='object')?d.holdCorp:{cn:'',en:'',regNo:'',addr:'',files:[]};
+  out.holdCorp=(d.holdCorp&&typeof d.holdCorp==='object')?d.holdCorp:{cn:'',en:'',files:[]};
   if(!Array.isArray(out.holdCorp.files))out.holdCorp.files=[];
   out.branch=Object.assign(blankBranch(),(d.branch&&typeof d.branch==='object')?d.branch:{});
   out.hkx=(d.hkx&&typeof d.hkx==='object'&&!Array.isArray(d.hkx))?d.hkx:{};
@@ -1617,7 +1613,7 @@ function syncFormToUI(){
   $('#scopeCount').textContent=[...$('#scope').value].length+' / 30';
   $('#scopeCount').className='counter';
   const hc=holdCorp();
-  $('#corpCn').value=hc.cn||'';$('#corpEn').value=hc.en||'';$('#corpRegNo').value=hc.regNo||'';$('#corpAddr').value=hc.addr||'';
+  $('#corpCn').value=hc.cn||'';$('#corpEn').value=hc.en||'';
   checkRisk(); renderAlts(); renderPeople(); renderCerts(); renderFiles(); renderBranch(); renderCorpList(); renderHoldUI();
 }
 function updateCountryUI(id){
@@ -1630,7 +1626,7 @@ function usTitleSuffix(){return (form.usType||'c')==='llc'?'（LLC型公司）':
 /* ===== 公司控股 / 个人控股切换 ===== */
 function holdMode(){return form.holdType==='company'?'company':'person'}
 function holdCorp(){
-  if(!form.holdCorp||typeof form.holdCorp!=='object')form.holdCorp={cn:'',en:'',regNo:'',addr:'',files:[]};
+  if(!form.holdCorp||typeof form.holdCorp!=='object')form.holdCorp={cn:'',en:'',files:[]};
   const h=form.holdCorp;
   if(!Array.isArray(h.files))h.files=[];
   return h;
@@ -1641,6 +1637,16 @@ function renderHoldUI(){
   if(st)st.textContent='当前：'+(co?'公司控股注册':'个人控股注册');
   if(tg)tg.textContent=co?'切换个人控股注册':'切换公司控股注册';
   if(box)box.classList.toggle('on',co);
+  const pt=$('#posSecTitle');
+  if(pt)pt.textContent=co?'二、控股公司持股比例':'二、职位担任与股份比例 ';
+  const ap=$('#addPerson');
+  if(ap){const s=ap.querySelector('.uv-btn-txt');if(s)s.textContent=co?'＋ 新增股东':'＋ 新增人员'}
+  const note=$('#certNote');
+  if(note){
+    if(co){note.className='f-note f-note-below';note.textContent='需要追溯到控股公司架构中的所有自然人身份证件'}
+    else{note.className='f-note f-note-below hk-only';note.innerHTML='所有持有股份的人员都要提供<br>若上传身份证则无需护照，<br>若上传护照则需在原上传手持身份证处上传手持护照'}
+  }
+  renderPeople();
 }
 function renderCorpList(){
   const arr=holdCorp().files,w=$('#corpList');
@@ -1652,9 +1658,10 @@ function renderCorpList(){
 }
 $('#holdToggle').onclick=()=>{
   form.holdType=holdMode()==='company'?'person':'company';
+  if(holdMode()==='company')(form.people||[]).forEach(p=>p.position='股东');
   renderHoldUI();saveDraft();
 };
-[['corpCn','cn'],['corpEn','en'],['corpRegNo','regNo'],['corpAddr','addr']].forEach(([id,k])=>{
+[['corpCn','cn'],['corpEn','en']].forEach(([id,k])=>{
   const el=document.getElementById(id);
   el.oninput=function(){holdCorp()[k]=this.value;saveDraft()};
 });
@@ -1737,12 +1744,13 @@ function setAdropValue(d,v,label){
 }
 function renderPeople(){
   const box=$('#people');
-  const posOpts=[{v:'董事'},{v:'股东'}];
+  const co=holdMode()==='company';
+  const posOpts=co?[{v:'股东'}]:[{v:'董事'},{v:'股东'}];
   const shareOpts=SHARES.map(o=>({v:o})).concat([{v:'__custom',t:'手动输入'}]);
   box.innerHTML=form.people.map((p,i)=>
     '<div class="person-row"><div class="person-grid">'+
       '<div><label>职位</label>'+adropHTML('position',i,p.position,posOpts)+'</div>'+
-      '<div><label>担任人员姓名</label><input type="text" value="'+esc(p.name)+'" data-k="name" data-i="'+i+'"></div>'+
+      '<div><label>'+(co?'控股公司名称':'担任人员姓名')+'</label><input type="text" value="'+esc(p.name)+'" data-k="name" data-i="'+i+'"></div>'+
       '<div><label>股份比例</label>'+adropHTML('share',i,p.share,shareOpts)+'</div>'+
     '</div>'+
     (SHARES.indexOf(p.share)<0?'<div style="margin-top:8px"><input class="f-input share-custom" placeholder="如 15%" value="'+esc(p.share)+'" data-i="'+i+'"></div>':'')+
@@ -1787,7 +1795,7 @@ if(!window.__adropBound){
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAdrops()});
 }
-$('#addPerson').onclick=()=>{form.people.push({id:uid(),position:'董事',name:'',share:'100%'});renderPeople();saveDraft()};
+$('#addPerson').onclick=()=>{form.people.push({id:uid(),position:holdMode()==='company'?'股东':'董事',name:'',share:'100%'});renderPeople();saveDraft()};
 
 function slotBodyHtml(f,label){
   if(f&&f.thumb)return '<img src="'+f.thumb+'" alt="'+label+'">';
@@ -2588,7 +2596,7 @@ $('#clearBtn').onclick=()=>{
   ['cnName','enName','scope','fundsSource','fyEnd'].forEach(id=>document.getElementById(id).value='');
   $('#capital').value=CFG[country].capital;
   $('#scopeCount').textContent='0 / 30'; $('#scopeCount').className='counter';
-  $('#corpCn').value='';$('#corpEn').value='';$('#corpRegNo').value='';$('#corpAddr').value='';
+  $('#corpCn').value='';$('#corpEn').value='';
   checkRisk(); renderAlts(); renderPeople(); renderCerts(); renderFiles(); renderBranch(); renderCorpList(); renderHoldUI(); saveDraft();
 };
 
@@ -2638,15 +2646,13 @@ function buildDocx(data){
   body+=para(no+'. 注册资本（认缴）：'+(c.capital||'')+' '+(c.currency||''),true);no++;
   if(c.fundsSource){body+=para(no+'. 最终受益人的资金来源：'+c.fundsSource,true);no++}
   if(c.fyEnd){body+=para(no+'. 财务年结日：'+c.fyEnd,true);no++}
-  body+=para(no+'. 职位担任与股份比例：',true);no++;
-  (c.people||[]).forEach((p,i)=>body+=para('　　'+(i+1)+'. 职位：'+(p.position||'')+'　担任人员：'+(p.name||'')+'　股份比例：'+(p.share||'')));
+  body+=para(no+'. '+(c.holdType==='company'?'控股公司持股比例':'职位担任与股份比例')+'：',true);no++;
+  (c.people||[]).forEach((p,i)=>body+=para('　　'+(i+1)+'. '+(c.holdType==='company'?('股东（控股公司名称）：'+(p.name||'')+'　股份比例：'+(p.share||'')):('职位：'+(p.position||'')+'　担任人员：'+(p.name||'')+'　股份比例：'+(p.share||'')))));
   if(c.holdType==='company'){
     const h=c.holdCorp||{};
     body+=para(no+'. 控股类型：公司控股注册',true);no++;
     body+=para('　　控股公司中文名称：'+(h.cn||'无'));
     body+=para('　　控股公司英文名称：'+(h.en||'无'));
-    body+=para('　　公司注册编号：'+(h.regNo||'无'));
-    body+=para('　　注册地址：'+(h.addr||'无'));
     body+=para('　　公司注册证书等文件：'+((h.fileNames&&h.fileNames.length)?('已上传 '+h.fileNames.length+' 个：'+h.fileNames.join('、')):'无'));
   }
   const b=data.branch;
@@ -2739,7 +2745,7 @@ $('#saveBtn').onclick=async()=>{
         fundsSource:String(form.fundsSource||'').trim(),fyEnd:String(form.fyEnd||'').trim(),
         people:form.people.map(p=>({position:p.position,name:tv(p.name),share:p.share})),
         holdType:holdMode(),
-        holdCorp:(holdMode()==='company')?{cn:tv(holdCorp().cn||''),en:String(holdCorp().en||'').trim(),regNo:String(holdCorp().regNo||'').trim(),addr:tv(holdCorp().addr||''),fileNames:(holdCorp().files||[]).map(f=>f.name)}:null
+        holdCorp:(holdMode()==='company')?{cn:tv(holdCorp().cn||''),en:String(holdCorp().en||'').trim(),fileNames:(holdCorp().files||[]).map(f=>f.name)}:null
       },
       certs:form.certs.map(p=>{
         const o={name:tv(p.name)};
