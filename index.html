@@ -234,7 +234,14 @@ button{cursor:pointer}
 .f-country{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
 .f-country select{background:#fff;color:var(--ink);border:1px solid #cbd5e1;border-radius:8px;padding:7px 10px;font-size:14px}
 .f-wrap{max-width:920px;margin:0 auto;padding:26px 18px 130px}
-.f-head{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:18px;position:sticky;top:12px;z-index:40}
+.f-head{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:18px;position:sticky;top:74px;z-index:40}
+.f-hold-row{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.f-hold-status{font-size:12.5px;font-weight:700;color:#16a34a;letter-spacing:.4px}
+.f-hold-toggle{height:32px;padding:0 15px;border-radius:999px;border:1.5px solid #1d4ed8;background:#fff;color:#1d4ed8;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
+.f-hold-toggle:hover{background:#eff6ff}
+.corp-box{display:none;border:1.5px dashed #93c5fd;background:#f8faff;border-radius:12px;padding:16px 16px 6px;margin-top:16px}
+.corp-box.on{display:block}
+.corp-box-title{font-weight:800;font-size:15px;color:#1d4ed8;margin-bottom:12px}
 .f-head h2{margin:0;font-size:23px;text-align:center;position:relative;z-index:2;transform:translateZ(0);-webkit-transform:translateZ(0)}
 .alt-add{margin-top:8px}
 .alt-row{display:flex;align-items:center;gap:8px;margin-top:8px}
@@ -314,7 +321,7 @@ button{cursor:pointer}
 #formView.country-cayman .ex-cay{display:inline}
 #formView.country-cayman .ex-gen{display:none}
 #formView.country-cayman #extraDemo{display:none}
-#formView.country-bvi .slots{grid-template-columns:repeat(3,1fr)}
+#formView.country-bvi .f-grid .slots{grid-template-columns:repeat(3,1fr)}
 #formView .reg-btn{padding:.45em 1.3em;font-size:13px;font-weight:600;display:none;z-index:3}
 #formView .reg-btn.sel{border-color:#1d4ed8;color:#000}
 #formView .reg-btn.sel .uv-btn-txt{color:#000}
@@ -323,13 +330,12 @@ button{cursor:pointer}
 .reg-btn:disabled:hover{transform:none}
 #formView.country-hk .reg-btn[data-country="hk"]{display:inline-flex}
 #formView.country-cayman .reg-btn[data-country="cayman"]{display:inline-flex}
-#formView.country-vn .reg-btn[data-country="vn"]{display:inline-flex}
 #formView.country-singapore .reg-btn[data-country="singapore"]{display:inline-flex}
 #formView.country-us .reg-btn[data-country="us"]{display:inline-flex}
 .reg-btn:hover{transform:translateY(-3px)}
 .reg-btn:active{transform:translateY(-1px)}
 #formView .f-head-btns{display:none;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
-#formView.country-hk .f-head-btns,#formView.country-singapore .f-head-btns,#formView.country-cayman .f-head-btns,#formView.country-us .f-head-btns,#formView.country-vn .f-head-btns{display:flex}
+#formView.country-hk .f-head-btns,#formView.country-singapore .f-head-btns,#formView.country-cayman .f-head-btns,#formView.country-us .f-head-btns{display:flex}
 .type-item{display:none;flex-direction:column;align-items:center;gap:3px}
 #formView.country-singapore .type-item{display:flex}
 .pause-note{color:#e02020;font-weight:800;font-size:12px;line-height:1.2}
@@ -686,6 +692,22 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:inher
     <div class="f-note f-note-below branch-note" id="hkxNote">若上传身份证则无需护照，<br>若上传护照则需在原上传手持身份证处上传手持护照<br>如由我司代为注册则无需提供身份证件。</div>
     <div id="hkxCerts"></div>
     <button class="uv-btn add-btn" id="hkxAddCert" type="button"><span class="uv-btn-txt">＋ 增加人员</span></button>
+    <div id="hkxGpLpSec" style="display:none">
+      <div class="hkx-supp" style="margin-top:16px">
+        <h3 class="hkx-sec-title">有限合伙人LP资料</h3>
+        <div class="f-hint" style="margin-bottom:12px">LP---投资人可以是外国公司或者是外国人。</div>
+        <label class="uv-btn add-btn" style="display:flex;margin:0 auto" for="hkxLpFiles"><span class="uv-btn-txt">＋ 选择文件（支持 PDF / Word / 图片）</span></label>
+        <input id="hkxLpFiles" type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" style="display:none">
+        <div class="file-list" id="hkxLpList"></div>
+      </div>
+      <div class="hkx-supp" style="margin-top:16px">
+        <h3 class="hkx-sec-title">普通合伙人GP资料</h3>
+        <div class="f-hint" style="margin-bottom:12px">GP---一般为开曼EC公司或者开曼当地人。</div>
+        <label class="uv-btn add-btn" style="display:flex;margin:0 auto" for="hkxGpFiles"><span class="uv-btn-txt">＋ 选择文件（支持 PDF / Word / 图片）</span></label>
+        <input id="hkxGpFiles" type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" style="display:none">
+        <div class="file-list" id="hkxGpList"></div>
+      </div>
+    </div>
     <div class="hkx-supp">
       <h3 class="hkx-sec-title">补充文件</h3>
       <div class="f-hint" style="margin-bottom:12px">如有需要则补充。其他需要一起提供的文件（如授权书、地址证明、公证件等），可选。</div>
@@ -729,6 +751,7 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:inher
 
   <div class="f-wrap">
     <div class="f-head">
+      <div class="f-hold-row"><span class="f-hold-status" id="holdStatus">当前：个人控股注册</span><button type="button" class="f-hold-toggle" id="holdToggle">切换公司控股注册</button></div>
       <h2 id="fTitle">香港公司注册资料收集</h2>
       <div class="f-head-btns">
         <button type="button" class="uv-btn reg-btn hkx-btn" data-hkx="guarantee" data-country="hk"><span class="uv-btn-txt">担保公司注册</span></button>
@@ -736,7 +759,6 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:inher
         <button type="button" class="uv-btn reg-btn hkx-btn" data-hkx="unlimited" data-country="hk"><span class="uv-btn-txt">无限公司注册</span></button>
         <button type="button" class="uv-btn reg-btn hkx-btn" data-hkx="lp" data-country="hk"><span class="uv-btn-txt">有限责任合伙企业注册</span></button>
         <button type="button" class="uv-btn reg-btn hkx-btn" data-hkx="elp" data-country="cayman"><span class="uv-btn-txt">开曼ELP合伙企业注册</span></button>
-        <button type="button" class="uv-btn reg-btn hkx-btn" data-hkx="vnfc" data-country="vn"><span class="uv-btn-txt">胡志明外资公司注册</span></button>
         <button type="button" class="uv-btn reg-btn" id="branchBtn" data-country="hk" aria-haspopup="dialog"><span class="uv-btn-txt">分行注册</span></button>
         <div class="type-item"><button type="button" class="uv-btn reg-btn" data-country="singapore" disabled><span class="uv-btn-txt">新加坡基金公司注册</span></button><span class="pause-note">业务暂停</span></div>
         <button type="button" class="uv-btn reg-btn ustype-btn" data-country="us" data-ustype="c"><span class="uv-btn-txt">C型公司</span></button>
@@ -812,6 +834,22 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:inher
         </div>
         <div class="f-hint us-only">备注：各州默认注册资本不同，请按需填写。</div>
       </div>
+      </div>
+
+      <div class="corp-box" id="corpBox">
+        <div class="corp-box-title">控股公司资料（公司控股注册）</div>
+        <div class="f-two">
+          <div><label class="fld" for="corpCn">控股公司中文名称</label><input class="f-input" id="corpCn" type="text" placeholder="请输入控股公司中文名称"></div>
+          <div><label class="fld" for="corpEn">控股公司英文名称</label><input class="f-input" id="corpEn" type="text" placeholder="请输入控股公司英文名称"></div>
+        </div>
+        <div class="f-two">
+          <div><label class="fld" for="corpRegNo">公司注册编号</label><input class="f-input" id="corpRegNo" type="text" placeholder="请输入公司注册编号"></div>
+          <div><label class="fld" for="corpAddr">注册地址</label><input class="f-input" id="corpAddr" type="text" placeholder="请输入注册地址"></div>
+        </div>
+        <label class="fld">公司注册证书等文件上传</label>
+        <label class="uv-btn add-btn" style="display:flex;margin:0 auto" for="corpFiles"><span class="uv-btn-txt">＋ 选择文件（支持 PDF / Word / 图片）</span></label>
+        <input id="corpFiles" type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" style="display:none">
+        <div class="file-list" id="corpList"></div>
       </div>
 
     </div>
@@ -1180,10 +1218,15 @@ const SCOPE_RISK=[
     else{document.body.style.setProperty('--vhfit',(document.documentElement.clientHeight/z)+'px')}
   }
   window.fitScale=fitScale;
-  window.addEventListener('resize',()=>{fitScale();layout();paint()});
+  function fitHead(){
+    const ft=document.querySelector('.f-top'),fh=document.querySelector('.f-head');
+    if(ft&&fh)fh.style.top=(ft.offsetHeight+8)+'px';
+  }
+  window.fitHead=fitHead;
+  window.addEventListener('resize',()=>{fitScale();fitHead();layout();paint()});
   window.gallerySelect=()=>((Math.round(pos)%COUNTRIES.length)+COUNTRIES.length)%COUNTRIES.length;
   window.galleryGoTo=selectCard;
-  fitScale(); layout(); paint();
+  fitScale(); fitHead(); layout(); paint();
   const loader=document.createElement('div');
   loader.className='g-loading'; loader.innerHTML='<i></i>';
   stage.appendChild(loader);
@@ -1275,6 +1318,8 @@ function blankForm(country){
     files:[],
     branch:blankBranch(),
     usType:'c',
+    holdType:'person',
+    holdCorp:{cn:'',en:'',regNo:'',addr:'',files:[]},
     hkx:{}
   };
 }
@@ -1398,6 +1443,9 @@ function reviveForm(d,country){
   const out=Object.assign(base,d);
   out.country=country;
   out.usType=(d.usType==='llc')?'llc':'c';
+  out.holdType=(d.holdType==='company')?'company':'person';
+  out.holdCorp=(d.holdCorp&&typeof d.holdCorp==='object')?d.holdCorp:{cn:'',en:'',regNo:'',addr:'',files:[]};
+  if(!Array.isArray(out.holdCorp.files))out.holdCorp.files=[];
   out.branch=Object.assign(blankBranch(),(d.branch&&typeof d.branch==='object')?d.branch:{});
   out.hkx=(d.hkx&&typeof d.hkx==='object'&&!Array.isArray(d.hkx))?d.hkx:{};
   if(country==='bvi'&&!out.fyEnd)out.fyEnd=base.fyEnd;
@@ -1429,6 +1477,8 @@ function reviveForm(d,country){
         b.certs=[{name:'',front:b.front||null,back:b.back||null,hold:b.hold||null,passport:b.passport||null}];
       }
       if(!Array.isArray(b.supps))b.supps=[];
+      if(!Array.isArray(b.lpFiles))b.lpFiles=[];
+      if(!Array.isArray(b.gpFiles))b.gpFiles=[];
       b.certs.forEach(p=>BRANCH_SLOTS.forEach(s=>{
         const f=p[s.k];
         if(f&&f.data&&!f.thumb){f.thumb='data:'+(f.type||'image/jpeg')+';base64,'+f.data;f.img=true}
@@ -1547,6 +1597,7 @@ async function enterForm(ev){
     g.classList.remove('active');
     f.classList.add('active');
     window.scrollTo(0,0);
+    if(window.fitHead)fitHead();
     if(!reduceMotion()){
       f.classList.add('vt-in');
       setTimeout(()=>{f.classList.remove('vt-in');switching=false},720);
@@ -1565,16 +1616,61 @@ function syncFormToUI(){
   $('#fyEnd').value=form.fyEnd||'';
   $('#scopeCount').textContent=[...$('#scope').value].length+' / 30';
   $('#scopeCount').className='counter';
-  checkRisk(); renderAlts(); renderPeople(); renderCerts(); renderFiles(); renderBranch();
+  const hc=holdCorp();
+  $('#corpCn').value=hc.cn||'';$('#corpEn').value=hc.en||'';$('#corpRegNo').value=hc.regNo||'';$('#corpAddr').value=hc.addr||'';
+  checkRisk(); renderAlts(); renderPeople(); renderCerts(); renderFiles(); renderBranch(); renderCorpList(); renderHoldUI();
 }
 function updateCountryUI(id){
   $('#formView').classList.remove('country-hk','country-bvi','country-cayman','country-singapore','country-us','country-other','country-vn');
   $('#formView').classList.add(id==='hk'?'country-hk':((id==='bvi'||id==='cayman')?'country-bvi':(id==='singapore'?'country-singapore':(id==='us'?'country-us':'country-other'))));
   if(id==='cayman')$('#formView').classList.add('country-cayman');
-  if(id==='vn')$('#formView').classList.add('country-vn');
   if(id==='singapore')renderSgpScope();
 }
 function usTitleSuffix(){return (form.usType||'c')==='llc'?'（LLC型公司）':'（C型公司）'}
+/* ===== 公司控股 / 个人控股切换 ===== */
+function holdMode(){return form.holdType==='company'?'company':'person'}
+function holdCorp(){
+  if(!form.holdCorp||typeof form.holdCorp!=='object')form.holdCorp={cn:'',en:'',regNo:'',addr:'',files:[]};
+  const h=form.holdCorp;
+  if(!Array.isArray(h.files))h.files=[];
+  return h;
+}
+function renderHoldUI(){
+  const co=holdMode()==='company';
+  const st=$('#holdStatus'),tg=$('#holdToggle'),box=$('#corpBox');
+  if(st)st.textContent='当前：'+(co?'公司控股注册':'个人控股注册');
+  if(tg)tg.textContent=co?'切换个人控股注册':'切换公司控股注册';
+  if(box)box.classList.toggle('on',co);
+}
+function renderCorpList(){
+  const arr=holdCorp().files,w=$('#corpList');
+  if(!w)return;
+  w.innerHTML=arr.map((f,i)=>'<div class="file-item" style="margin-top:8px"><span>'+esc(f.name)+'</span><span style="color:#94a3b8">'+Math.round(f.size/1024)+'KB</span><button type="button" data-i="'+i+'">移除</button></div>').join('');
+  w.querySelectorAll('button[data-i]').forEach(el=>{
+    el.onclick=function(){holdCorp().files.splice(+this.dataset.i,1);renderCorpList();saveDraft()};
+  });
+}
+$('#holdToggle').onclick=()=>{
+  form.holdType=holdMode()==='company'?'person':'company';
+  renderHoldUI();saveDraft();
+};
+[['corpCn','cn'],['corpEn','en'],['corpRegNo','regNo'],['corpAddr','addr']].forEach(([id,k])=>{
+  const el=document.getElementById(id);
+  el.oninput=function(){holdCorp()[k]=this.value;saveDraft()};
+});
+$('#corpFiles').onchange=function(){
+  const fs=[].slice.call(this.files||[]);
+  if(!fs.length)return;
+  const arr=holdCorp().files;
+  let pend=fs.length;
+  fs.forEach(f=>{
+    if(f.size>20*1024*1024){pend--;alert('「'+f.name+'」超过 20MB，已跳过。');return}
+    const r=new FileReader();
+    r.onload=()=>{arr.push({name:f.name,type:f.type||'',size:f.size,data:r.result.split(',')[1]});if(--pend===0){renderCorpList();saveDraft()}};
+    r.readAsDataURL(f);
+  });
+  this.value='';
+};
 function syncUsTypeUI(){document.querySelectorAll('.ustype-btn').forEach(b=>b.classList.toggle('sel',form.country==='us'&&(form.usType||'c')===b.dataset.ustype));}
 function setCountry(id){
   const c=CFG[id]; if(!c)return;
@@ -1595,6 +1691,7 @@ function setCountry(id){
   }
   $('#fTitle').textContent=c.title+(id==='us'?usTitleSuffix():'');
   syncUsTypeUI();
+  if(window.fitHead)fitHead();
   $('#capUnit').textContent=c.currency;
   saveDraft();
 }
@@ -2089,11 +2186,10 @@ const HKX_TYPES={
     fields:[{key:'addr',label:'主要经营地址',note:'注册地址必须在香港'}],
     cal:{label:'合同拟定的期限（如有）'},
     roles:'lp',docSlot:{key:'agrFile',label:'合伙协议（如有，需自行拟定）'}},
-  elp:{label:'开曼ELP合伙企业注册',title:'开曼ELP合伙企业注册信息',n1:'合伙企业中文名称',n2:'合伙企业英文名称',country:'cayman'},
-  vnfc:{label:'胡志明外资公司注册',title:'胡志明外资公司注册信息',n1:'公司中文名称',n2:'公司英文名称',country:'vn'}
+  elp:{label:'开曼ELP合伙企业注册',title:'开曼ELP合伙企业注册信息',n1:'合伙企业中文名称',n2:'合伙企业英文名称',note:false,gplp:true,country:'cayman'}
 };
 let hkxCur=null;
-function blankHkx(){return {nameCn:'',nameEn:'',cnAlts:[],enAlts:[],scope:'',cap:'',addr:'',term:'',roles:[],agrFile:null,supps:[],certs:[{name:'',front:null,back:null,hold:null,passport:null}]};}
+function blankHkx(){return {nameCn:'',nameEn:'',cnAlts:[],enAlts:[],scope:'',cap:'',addr:'',term:'',roles:[],agrFile:null,supps:[],lpFiles:[],gpFiles:[],certs:[{name:'',front:null,back:null,hold:null,passport:null}]};}
 function hkxData(){
   if(!form.hkx||typeof form.hkx!=='object')form.hkx={};
   if(!form.hkx[hkxCur])form.hkx[hkxCur]=blankHkx();
@@ -2132,6 +2228,8 @@ function renderHkx(){
   }
   $('#hkxDocSec').style.display=t.docSlot?'':'none';
   if(t.docSlot){$('#hkxDocLabel').textContent=t.docSlot.label;renderHkxDoc()}
+  $('#hkxGpLpSec').style.display=t.gplp?'':'none';
+  renderHkxGpLp();
   renderHkxSupps();
   renderHkxCerts();
   renderHkxAlts();
@@ -2211,6 +2309,43 @@ $('#hkxSuppFiles').onchange=function(){
     if(f.size>20*1024*1024){pend--;alert('「'+f.name+'」超过 20MB，已跳过。');return}
     const r=new FileReader();
     r.onload=()=>{b.supps.push({name:f.name,type:f.type||'',size:f.size,data:r.result.split(',')[1]});if(--pend===0){renderHkxSupps();saveDraft()}};
+    r.readAsDataURL(f);
+  });
+  this.value='';
+};
+function renderHkxGpLp(){
+  const b=hkxData();
+  [['lp','lpFiles','#hkxLpList'],['gp','gpFiles','#hkxGpList']].forEach(([key,field,sel])=>{
+    const arr=b[field]||[],w=$(sel);
+    if(!w)return;
+    w.innerHTML=arr.map((f,i)=>'<div class="file-item" style="margin-top:8px"><span>'+esc(f.name)+'</span><span style="color:#94a3b8">'+Math.round(f.size/1024)+'KB</span><button type="button" data-i="'+i+'">移除</button></div>').join('');
+    w.querySelectorAll('button[data-i]').forEach(el=>{
+      el.onclick=function(){hkxData()[field].splice(+this.dataset.i,1);renderHkxGpLp();saveDraft()};
+    });
+  });
+}
+$('#hkxLpFiles').onchange=function(){
+  const fs=[].slice.call(this.files||[]);
+  if(!fs.length)return;
+  const b=hkxData();b.lpFiles=b.lpFiles||[];
+  let pend=fs.length;
+  fs.forEach(f=>{
+    if(f.size>20*1024*1024){pend--;alert('「'+f.name+'」超过 20MB，已跳过。');return}
+    const r=new FileReader();
+    r.onload=()=>{b.lpFiles.push({name:f.name,type:f.type||'',size:f.size,data:r.result.split(',')[1]});if(--pend===0){renderHkxGpLp();saveDraft()}};
+    r.readAsDataURL(f);
+  });
+  this.value='';
+};
+$('#hkxGpFiles').onchange=function(){
+  const fs=[].slice.call(this.files||[]);
+  if(!fs.length)return;
+  const b=hkxData();b.gpFiles=b.gpFiles||[];
+  let pend=fs.length;
+  fs.forEach(f=>{
+    if(f.size>20*1024*1024){pend--;alert('「'+f.name+'」超过 20MB，已跳过。');return}
+    const r=new FileReader();
+    r.onload=()=>{b.gpFiles.push({name:f.name,type:f.type||'',size:f.size,data:r.result.split(',')[1]});if(--pend===0){renderHkxGpLp();saveDraft()}};
     r.readAsDataURL(f);
   });
   this.value='';
@@ -2377,6 +2512,11 @@ $('#hkxSaveBtn').onclick=async()=>{
     if(t.fields)t.fields.forEach(fd=>lines.push([fd.label,(toTrad(String(b[fd.key]||''))||'无')]));
     if(t.roles)(b.roles||[]).forEach((p,i)=>{lines.push([(t.roles==='lp'?'合伙人':'职位担任与股份比例')+' '+(i+1),t.roles==='lp'?('合伙人姓名：'+(p.name||'无')+'　股份比例：'+(p.share||'无')):('职位：'+(p.position||'无')+'　担任人员姓名：'+(p.name||'无')+'　股份比例：'+(p.share||'无'))])});
     if(t.cal)lines.push([t.cal.label,(toTrad(String(b.term||''))||'无')]);
+    if(t.gplp){
+      const lpN=(b.lpFiles||[]).length,gpN=(b.gpFiles||[]).length;
+      lines.push(['有限合伙人LP资料',lpN?('已上传 '+lpN+' 个文件：'+(b.lpFiles||[]).map(f=>f.name).join('、')):'无']);
+      lines.push(['普通合伙人GP资料',gpN?('已上传 '+gpN+' 个文件：'+(b.gpFiles||[]).map(f=>f.name).join('、')):'无']);
+    }
     const data={
       title:t.title,savedAt:new Date().toISOString(),
       lines:lines
@@ -2399,6 +2539,14 @@ $('#hkxSaveBtn').onclick=async()=>{
     (b.supps||[]).forEach((f,i)=>{
       const ext=(f.name&&f.name.split('.').pop())||'pdf';
       entries.push({name:'补充文件/'+nm+'_补充'+(i+1)+'.'+ext,data:base64ToU8(f.data)});
+    });
+    (b.lpFiles||[]).forEach((f,i)=>{
+      const ext=(f.name&&f.name.split('.').pop())||'pdf';
+      entries.push({name:'有限合伙人LP资料/'+nm+'_LP'+(i+1)+'.'+ext,data:base64ToU8(f.data)});
+    });
+    (b.gpFiles||[]).forEach((f,i)=>{
+      const ext=(f.name&&f.name.split('.').pop())||'pdf';
+      entries.push({name:'普通合伙人GP资料/'+nm+'_GP'+(i+1)+'.'+ext,data:base64ToU8(f.data)});
     });
     downloadBlob(zipPack(entries),stamp+'_'+nm+'_注册.zip');
   }catch(err){alert(t.label+'资料生成失败：'+err.message)}
@@ -2440,7 +2588,8 @@ $('#clearBtn').onclick=()=>{
   ['cnName','enName','scope','fundsSource','fyEnd'].forEach(id=>document.getElementById(id).value='');
   $('#capital').value=CFG[country].capital;
   $('#scopeCount').textContent='0 / 30'; $('#scopeCount').className='counter';
-  checkRisk(); renderAlts(); renderPeople(); renderCerts(); renderFiles(); renderBranch(); saveDraft();
+  $('#corpCn').value='';$('#corpEn').value='';$('#corpRegNo').value='';$('#corpAddr').value='';
+  checkRisk(); renderAlts(); renderPeople(); renderCerts(); renderFiles(); renderBranch(); renderCorpList(); renderHoldUI(); saveDraft();
 };
 
 /* ================= 打包：DOCX + ZIP ================= */
@@ -2491,6 +2640,15 @@ function buildDocx(data){
   if(c.fyEnd){body+=para(no+'. 财务年结日：'+c.fyEnd,true);no++}
   body+=para(no+'. 职位担任与股份比例：',true);no++;
   (c.people||[]).forEach((p,i)=>body+=para('　　'+(i+1)+'. 职位：'+(p.position||'')+'　担任人员：'+(p.name||'')+'　股份比例：'+(p.share||'')));
+  if(c.holdType==='company'){
+    const h=c.holdCorp||{};
+    body+=para(no+'. 控股类型：公司控股注册',true);no++;
+    body+=para('　　控股公司中文名称：'+(h.cn||'无'));
+    body+=para('　　控股公司英文名称：'+(h.en||'无'));
+    body+=para('　　公司注册编号：'+(h.regNo||'无'));
+    body+=para('　　注册地址：'+(h.addr||'无'));
+    body+=para('　　公司注册证书等文件：'+((h.fileNames&&h.fileNames.length)?('已上传 '+h.fileNames.length+' 个：'+h.fileNames.join('、')):'无'));
+  }
   const b=data.branch;
   if(b&&(b.hqName||b.branchName||b.scope)){
     body+=para(no+'. 分行注册信息：',true);no++;
@@ -2579,7 +2737,9 @@ $('#saveBtn').onclick=async()=>{
         scope:tv(scope),
         capital:form.capital||c.capital,currency:c.currency,
         fundsSource:String(form.fundsSource||'').trim(),fyEnd:String(form.fyEnd||'').trim(),
-        people:form.people.map(p=>({position:p.position,name:tv(p.name),share:p.share}))
+        people:form.people.map(p=>({position:p.position,name:tv(p.name),share:p.share})),
+        holdType:holdMode(),
+        holdCorp:(holdMode()==='company')?{cn:tv(holdCorp().cn||''),en:String(holdCorp().en||'').trim(),regNo:String(holdCorp().regNo||'').trim(),addr:tv(holdCorp().addr||''),fileNames:(holdCorp().files||[]).map(f=>f.name)}:null
       },
       certs:form.certs.map(p=>{
         const o={name:tv(p.name)};
@@ -2609,6 +2769,10 @@ $('#saveBtn').onclick=async()=>{
     data.files.forEach((f,i)=>{
       const nm=String(f.name||'').replace(/[\\/:*?"<>|]/g,'_')||('文件'+(i+1));
       entries.push({name:nm,data:base64ToU8(f.data)});
+    });
+    if(holdMode()==='company')(holdCorp().files||[]).forEach((f,i)=>{
+      const nm=String(f.name||'').replace(/[\\/:*?"<>|]/g,'_')||('公司文件'+(i+1));
+      entries.push({name:'公司控股资料/'+nm,data:base64ToU8(f.data)});
     });
     downloadBlob(zipPack(entries),stamp+'_'+company+'_注册.zip');
   }catch(err){alert('生成失败：'+err.message)}
