@@ -1883,9 +1883,10 @@ function openBranch(){
   renderBranch();
   $('#branchMask').classList.add('open');
   $('#formView').classList.add('reg-open');
+  $('#branchBtn').classList.add('sel');
   window.scrollTo(0,0);
 }
-function closeBranch(){$('#branchMask').classList.remove('open');$('#formView').classList.remove('reg-open')}
+function closeBranch(){$('#branchMask').classList.remove('open');$('#formView').classList.remove('reg-open');const bb=document.getElementById('branchBtn');if(bb)bb.classList.remove('sel')}
 $('#branchBackBtn').onclick=closeBranch;
 $('#branchBtn').onclick=openBranch;
 $('#branchClose').onclick=closeBranch;
@@ -1978,15 +1979,18 @@ function pickHkxImg(inp){
 document.querySelectorAll('#hkxFile_front,#hkxFile_back,#hkxFile_hold,#hkxFile_passport').forEach(inp=>{
   inp.onchange=()=>pickHkxImg(inp);
 });
-function closeHkx(){$('#hkxMask').classList.remove('open');$('#formView').classList.remove('reg-open')}
+function closeHkx(){$('#hkxMask').classList.remove('open');$('#formView').classList.remove('reg-open');document.querySelectorAll('.hkx-btn').forEach(b=>b.classList.remove('sel'))}
 document.querySelectorAll('.hkx-btn').forEach(btn=>{
   btn.addEventListener('click',()=>{
     if(form.country!==btn.dataset.country)return;
     closeBranch();
+    document.querySelectorAll('.hkx-btn').forEach(b=>b.classList.remove('sel'));
+    const bb=document.getElementById('branchBtn');if(bb)bb.classList.remove('sel');
     hkxCur=btn.dataset.hkx;
     renderHkx();
     $('#hkxMask').classList.add('open');
     $('#formView').classList.add('reg-open');
+    btn.classList.add('sel');
     window.scrollTo(0,0);
   });
 });
