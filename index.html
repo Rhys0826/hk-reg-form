@@ -153,7 +153,7 @@ button{cursor:pointer}
 .demo-mask.as-page{position:static;display:none;background:transparent;padding:0;z-index:auto}
 .demo-mask.as-page.open{display:block;overflow:visible}
 .demo-mask.as-page .demo-box{margin:0;width:100%;max-width:none;min-height:0;max-height:none;overflow:visible;border-radius:16px;border:1px solid var(--line);box-shadow:0 12px 32px -20px rgba(15,23,42,.28);padding:22px 24px}
-.demo-mask.as-page .page-back{position:static;z-index:auto;margin:0 0 12px}
+.demo-mask.as-page .page-back{position:relative;z-index:auto;margin:0 0 12px}
 #formView.reg-open .f-wrap > *:not(.f-head):not(.demo-mask){display:none}
 #formView.reg-open .f-bottom{display:none}
 .demo-box{background:#fff;border-radius:16px;max-width:min(880px,92vw);max-height:88vh;overflow:auto;padding:14px;position:relative;box-shadow:0 30px 70px -20px rgba(0,0,0,.6)}
@@ -300,12 +300,13 @@ button{cursor:pointer}
 .reg-btn:disabled:hover{transform:none}
 #formView.country-hk .reg-btn[data-country="hk"]{display:inline-flex}
 #formView.country-cayman .reg-btn[data-country="cayman"]{display:inline-flex}
+#formView.country-vn .reg-btn[data-country="vn"]{display:inline-flex}
 #formView.country-singapore .reg-btn[data-country="singapore"]{display:inline-flex}
 #formView.country-us .reg-btn[data-country="us"]{display:inline-flex}
 .reg-btn:hover{transform:translateY(-3px)}
 .reg-btn:active{transform:translateY(-1px)}
 #formView .f-head-btns{display:none;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
-#formView.country-hk .f-head-btns,#formView.country-singapore .f-head-btns,#formView.country-cayman .f-head-btns,#formView.country-us .f-head-btns{display:flex}
+#formView.country-hk .f-head-btns,#formView.country-singapore .f-head-btns,#formView.country-cayman .f-head-btns,#formView.country-us .f-head-btns,#formView.country-vn .f-head-btns{display:flex}
 .type-item{display:none;flex-direction:column;align-items:center;gap:3px}
 #formView.country-singapore .type-item{display:flex}
 .pause-note{color:#e02020;font-weight:800;font-size:12px;line-height:1.2}
@@ -685,6 +686,7 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:inher
         <button type="button" class="uv-btn reg-btn hkx-btn" data-hkx="unlimited" data-country="hk"><span class="uv-btn-txt">无限公司注册</span></button>
         <button type="button" class="uv-btn reg-btn hkx-btn" data-hkx="lp" data-country="hk"><span class="uv-btn-txt">有限责任合伙企业注册</span></button>
         <button type="button" class="uv-btn reg-btn hkx-btn" data-hkx="elp" data-country="cayman"><span class="uv-btn-txt">开曼ELP合伙企业注册</span></button>
+        <button type="button" class="uv-btn reg-btn hkx-btn" data-hkx="vnfc" data-country="vn"><span class="uv-btn-txt">胡志明外资公司注册</span></button>
         <button type="button" class="uv-btn reg-btn" id="branchBtn" data-country="hk" aria-haspopup="dialog"><span class="uv-btn-txt">分行注册</span></button>
         <div class="type-item"><button type="button" class="uv-btn reg-btn" data-country="singapore" disabled><span class="uv-btn-txt">新加坡基金公司注册</span></button><span class="pause-note">业务暂停</span></div>
         <button type="button" class="uv-btn reg-btn ustype-btn" data-country="us" data-ustype="c"><span class="uv-btn-txt">C型公司</span></button>
@@ -1492,9 +1494,10 @@ function syncFormToUI(){
   checkRisk(); renderAlts(); renderPeople(); renderCerts(); renderFiles(); renderBranch();
 }
 function updateCountryUI(id){
-  $('#formView').classList.remove('country-hk','country-bvi','country-cayman','country-singapore','country-us','country-other');
+  $('#formView').classList.remove('country-hk','country-bvi','country-cayman','country-singapore','country-us','country-other','country-vn');
   $('#formView').classList.add(id==='hk'?'country-hk':((id==='bvi'||id==='cayman')?'country-bvi':(id==='singapore'?'country-singapore':(id==='us'?'country-us':'country-other'))));
   if(id==='cayman')$('#formView').classList.add('country-cayman');
+  if(id==='vn')$('#formView').classList.add('country-vn');
   if(id==='singapore')renderSgpScope();
 }
 function usTitleSuffix(){return (form.usType||'c')==='llc'?'（LLC型公司）':'（C型公司）'}
@@ -1939,7 +1942,8 @@ const HKX_TYPES={
   publicco:{label:'公众公司注册',title:'公众公司注册信息',n1:'公司中文名称',n2:'公司英文名称',country:'hk'},
   unlimited:{label:'无限公司注册',title:'无限公司注册信息',n1:'公司中文名称',n2:'公司英文名称',country:'hk'},
   lp:{label:'有限责任合伙企业注册',title:'有限责任合伙企业注册信息',n1:'合伙企业中文名称',n2:'合伙企业英文名称',country:'hk'},
-  elp:{label:'开曼ELP合伙企业注册',title:'开曼ELP合伙企业注册信息',n1:'合伙企业中文名称',n2:'合伙企业英文名称',country:'cayman'}
+  elp:{label:'开曼ELP合伙企业注册',title:'开曼ELP合伙企业注册信息',n1:'合伙企业中文名称',n2:'合伙企业英文名称',country:'cayman'},
+  vnfc:{label:'胡志明外资公司注册',title:'胡志明外资公司注册信息',n1:'公司中文名称',n2:'公司英文名称',country:'vn'}
 };
 let hkxCur=null;
 function blankHkx(){return {nameCn:'',nameEn:'',scope:'',front:null,back:null,hold:null,passport:null};}
