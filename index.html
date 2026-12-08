@@ -625,7 +625,7 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:inher
       </button>
   <div class="demo-box branch-box" role="dialog" aria-label="注册类型信息">
     <button class="demo-close" type="button" id="hkxClose" aria-label="关闭">×</button>
-    <h3 class="branch-title" id="hkxTitle">注册信息<span class="hkx-name-note" id="hkxNameNote" style="display:none"></span></h3>
+    <h3 class="branch-title" id="hkxTitle"><span id="hkxTitleTxt">注册信息</span><span class="hkx-name-note" id="hkxNameNote" style="display:none"></span></h3>
     <div class="f-two branch-grid">
       <div>
         <label class="fld" id="hkxL1" for="hkxName1">公司中文名称</label>
@@ -1981,7 +1981,7 @@ function hkxData(){
 function renderHkx(){
   const t=HKX_TYPES[hkxCur];if(!t)return;
   const b=hkxData();
-  $('#hkxTitle').textContent=t.title;
+  $('#hkxTitleTxt').textContent=t.title;
   $('#hkxL1').textContent=t.n1;$('#hkxL2').textContent=t.n2;
   $('#hkxName1').value=b.nameCn||'';$('#hkxName2').value=b.nameEn||'';$('#hkxScope').value=b.scope||'';
   ['#hkxName1','#hkxName2','#hkxScope'].forEach(id=>syncMirror($(id)));
