@@ -19,13 +19,13 @@ body{
 }
 button,input,select,textarea{font-family:inherit}
 button{cursor:pointer}
-.view{display:none;min-height:100vh}
+.view{display:none;min-height:var(--vhfit,100vh)}
 .view.active{display:block}
 
 /* ============ 画廊首页 ============ */
 #galleryView{
   background:radial-gradient(ellipse 84% 72% at 50% 42%,#fff 0%,#f6f7fa 65%,#eceff5 100%);
-  display:none; flex-direction:column; height:100vh; height:100dvh; overflow:hidden; position:relative;
+  display:none; flex-direction:column; height:100vh; height:var(--vhfit,100dvh); overflow:hidden; position:relative;
 }
 #galleryView.active{display:flex}
 .g-head{padding:20px 32px 0;display:flex;align-items:center;gap:14px;z-index:30;flex-shrink:0;position:relative}
@@ -1168,10 +1168,22 @@ const SCOPE_RISK=[
     if(e.key==='ArrowRight'){glideVel=0;target=Math.round(target)+1;wake()}
     if(e.key==='Enter')enterForm();
   });
-  window.addEventListener('resize',()=>{layout();paint()});
+  /* 窄窗口等比缩放：鼠标环境（微信电脑端/桌面浏览器）宽度不足 760 时按 760 桌面布局整体 zoom 缩小；触摸设备（手机）不受影响 */
+  function fitScale(w){
+    w=w||document.documentElement.clientWidth;
+    var z=1;
+    try{
+      if(window.matchMedia&&matchMedia('(pointer: fine) and (hover: hover)').matches&&w<760)z=w/760;
+    }catch(e){}
+    document.body.style.zoom=z===1?'':String(z);
+    if(z===1){document.body.style.removeProperty('--vhfit')}
+    else{document.body.style.setProperty('--vhfit',(document.documentElement.clientHeight/z)+'px')}
+  }
+  window.fitScale=fitScale;
+  window.addEventListener('resize',()=>{fitScale();layout();paint()});
   window.gallerySelect=()=>((Math.round(pos)%COUNTRIES.length)+COUNTRIES.length)%COUNTRIES.length;
   window.galleryGoTo=selectCard;
-  layout(); paint();
+  fitScale(); layout(); paint();
   const loader=document.createElement('div');
   loader.className='g-loading'; loader.innerHTML='<i></i>';
   stage.appendChild(loader);
