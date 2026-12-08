@@ -156,6 +156,8 @@ button{cursor:pointer}
 .demo-mask.as-page .page-back{position:relative;z-index:auto;margin:0 0 12px}
 #formView.reg-open .f-wrap > *:not(.f-head):not(.demo-mask){display:none}
 #formView.reg-open .f-bottom{display:none}
+.hkx-name-note{margin-left:12px;font-size:14px;font-weight:800;color:#e02020;white-space:nowrap}
+.slot-note{display:block;font-size:11px;color:#64748b;margin-top:2px;font-weight:400;line-height:1.4}
 .demo-box{background:#fff;border-radius:16px;max-width:min(880px,92vw);max-height:88vh;overflow:auto;padding:14px;position:relative;box-shadow:0 30px 70px -20px rgba(0,0,0,.6)}
 .demo-grid{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
 .demo-grid.multi{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
@@ -620,7 +622,7 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:inher
       </button>
   <div class="demo-box branch-box" role="dialog" aria-label="注册类型信息">
     <button class="demo-close" type="button" id="hkxClose" aria-label="关闭">×</button>
-    <h3 class="branch-title" id="hkxTitle">注册信息</h3>
+    <h3 class="branch-title" id="hkxTitle">注册信息<span class="hkx-name-note" id="hkxNameNote" style="display:none"></span></h3>
     <div class="f-two branch-grid">
       <div>
         <label class="fld" id="hkxL1" for="hkxName1">公司中文名称</label>
@@ -636,12 +638,17 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:inher
       <div class="hl-wrap ta"><div class="hl-mirror" data-mirror="hkxScope"></div><textarea class="f-textarea hl-input" id="hkxScope" autocomplete="off"></textarea></div>
       <div id="hkxRisk"></div>
     </div>
-    <div class="f-note f-note-below branch-note">若上传身份证则无需护照，<br>若上传护照则需在原上传手持身份证处上传手持护照<br>如由我司代为注册则无需提供身份证件。</div>
+    <div class="f-two branch-grid" id="hkxExtras" style="display:none">
+      <div><label class="fld" for="hkxCap">注册资本</label><div class="hl-wrap"><div class="hl-mirror" data-mirror="hkxCap"></div><input class="f-input hl-input" id="hkxCap" type="text" autocomplete="off"></div></div>
+      <div><label class="fld" for="hkxRole">职位担任</label><div class="hl-wrap"><div class="hl-mirror" data-mirror="hkxRole"></div><input class="f-input hl-input" id="hkxRole" type="text" autocomplete="off"></div></div>
+      <div><label class="fld" for="hkxRatio">股份比例</label><div class="hl-wrap"><div class="hl-mirror" data-mirror="hkxRatio"></div><input class="f-input hl-input" id="hkxRatio" type="text" autocomplete="off"></div></div>
+    </div>
+    <div class="f-note f-note-below branch-note" id="hkxNote">若上传身份证则无需护照，<br>若上传护照则需在原上传手持身份证处上传手持护照<br>如由我司代为注册则无需提供身份证件。</div>
     <div class="slots branch-slots">
       <label class="slot" for="hkxFile_front"><span>身份证正面</span><div class="slot-body" id="hkxBody_front"></div><input id="hkxFile_front" type="file" accept="image/*" data-s="front" style="display:none"></label>
       <label class="slot" for="hkxFile_back"><span>身份证反面</span><div class="slot-body" id="hkxBody_back"></div><input id="hkxFile_back" type="file" accept="image/*" data-s="back" style="display:none"></label>
       <label class="slot" for="hkxFile_hold"><span>手持身份证照片</span><div class="slot-body" id="hkxBody_hold"></div><input id="hkxFile_hold" type="file" accept="image/*" data-s="hold" style="display:none"></label>
-      <label class="slot" for="hkxFile_passport"><span>护照</span><div class="slot-body" id="hkxBody_passport"></div><input id="hkxFile_passport" type="file" accept="image/*" data-s="passport" style="display:none"></label>
+      <label class="slot" id="hkxSlot4" for="hkxFile_passport"><span><span id="hkxSlot4Label">护照</span><span class="slot-note" id="hkxSlot4Note" style="display:none"></span></span><div class="slot-body" id="hkxBody_passport"></div><input id="hkxFile_passport" type="file" accept="image/*" data-s="passport" style="display:none"></label>
     </div>
     <div class="branch-actions">
       <button type="button" class="uv-del" id="hkxClearBtn" aria-label="清除资料" title="清除资料">
@@ -1937,16 +1944,21 @@ $('#branchSaveBtn').onclick=async()=>{
 };
 
 /* ================= 其他香港注册类型（担保/公众/无限/有限责任合伙，仅香港） ================= */
+const HKX_NOTE_DEFAULT='若上传身份证则无需护照，<br>若上传护照则需在原上传手持身份证处上传手持护照<br>如由我司代为注册则无需提供身份证件。';
 const HKX_TYPES={
-  guarantee:{label:'担保公司注册',title:'担保公司注册信息',n1:'公司中文名称',n2:'公司英文名称',country:'hk'},
-  publicco:{label:'公众公司注册',title:'公众公司注册信息',n1:'公司中文名称',n2:'公司英文名称',country:'hk'},
-  unlimited:{label:'无限公司注册',title:'无限公司注册信息',n1:'公司中文名称',n2:'公司英文名称',country:'hk'},
+  guarantee:{label:'担保公司注册',title:'担保公司注册信息',n1:'公司中文名称',n2:'公司英文名称',country:'hk',
+    note:'需两名董事以上',slot4:{label:'地址证明',note:'近三个月内地址证明，需体现姓名、地址、时间'}},
+  publicco:{label:'公众公司注册',title:'公众公司注册信息',n1:'公司中文名称',n2:'公司英文名称',country:'hk',
+    note:'需两名董事以上',hideSlot4:true,extras:true},
+  unlimited:{label:'无限公司注册',title:'无限公司注册信息',n1:'公司中文名称',n2:'公司英文名称',country:'hk',
+    nameNote:'公司中英文名称不能含“有限”二字',note:'至少一名东主的身份证正反面（必须是香港人）其它可以是国内人',
+    slot4:{label:'地址证明',note:'近三个月内地址证明，需体现姓名、地址、时间'}},
   lp:{label:'有限责任合伙企业注册',title:'有限责任合伙企业注册信息',n1:'合伙企业中文名称',n2:'合伙企业英文名称',country:'hk'},
   elp:{label:'开曼ELP合伙企业注册',title:'开曼ELP合伙企业注册信息',n1:'合伙企业中文名称',n2:'合伙企业英文名称',country:'cayman'},
   vnfc:{label:'胡志明外资公司注册',title:'胡志明外资公司注册信息',n1:'公司中文名称',n2:'公司英文名称',country:'vn'}
 };
 let hkxCur=null;
-function blankHkx(){return {nameCn:'',nameEn:'',scope:'',front:null,back:null,hold:null,passport:null};}
+function blankHkx(){return {nameCn:'',nameEn:'',scope:'',cap:'',role:'',ratio:'',front:null,back:null,hold:null,passport:null};}
 function hkxData(){
   if(!form.hkx||typeof form.hkx!=='object')form.hkx={};
   if(!form.hkx[hkxCur])form.hkx[hkxCur]=blankHkx();
@@ -1959,6 +1971,14 @@ function renderHkx(){
   $('#hkxL1').textContent=t.n1;$('#hkxL2').textContent=t.n2;
   $('#hkxName1').value=b.nameCn||'';$('#hkxName2').value=b.nameEn||'';$('#hkxScope').value=b.scope||'';
   ['#hkxName1','#hkxName2','#hkxScope'].forEach(id=>syncMirror($(id)));
+  $('#hkxNote').innerHTML=t.note||HKX_NOTE_DEFAULT;
+  const nn=$('#hkxNameNote');nn.textContent=t.nameNote||'';nn.style.display=t.nameNote?'':'none';
+  $('#hkxExtras').style.display=t.extras?'':'none';
+  $('#hkxCap').value=b.cap||'';$('#hkxRole').value=b.role||'';$('#hkxRatio').value=b.ratio||'';
+  ['#hkxCap','#hkxRole','#hkxRatio'].forEach(id=>syncMirror($(id)));
+  $('#hkxSlot4').style.display=t.hideSlot4?'none':'';
+  $('#hkxSlot4Label').textContent=t.slot4?t.slot4.label:'护照';
+  const sn=$('#hkxSlot4Note');sn.textContent=t.slot4?t.slot4.note:'';sn.style.display=t.slot4?'':'none';
   BRANCH_SLOTS.forEach(s=>{
     const body=$('#hkxBody_'+s.k),f=b[s.k];
     body.innerHTML=f&&f.thumb?'<img src="'+f.thumb+'" alt="'+s.label+'">':'<div class="ph"><span class="ph-btn">点击上传</span></div>';
@@ -1972,6 +1992,11 @@ function renderHkx(){
   el.onblur=function(){
     if(el.value){const t=toTrad(el.value);hkxData()[key]=t;el.value=t;syncMirror(el);checkRisk();saveDraft()}
   };
+});
+['hkxCap','hkxRole','hkxRatio'].forEach(id=>{
+  const key=id==='hkxCap'?'cap':(id==='hkxRole'?'role':'ratio');
+  const el=document.getElementById(id);
+  el.oninput=function(){hkxData()[key]=this.value;syncMirror(this);saveDraft()};
 });
 function pickHkxImg(inp){
   const k=inp.dataset.s,f=inp.files&&inp.files[0];
@@ -2022,21 +2047,29 @@ $('#hkxClearBtn').onclick=()=>{
   renderHkx(); saveDraft();
 };
 $('#hkxSaveBtn').onclick=async()=>{
-  if(form.country!=='hk'||!hkxCur)return;
+  if(!hkxCur||!HKX_TYPES[hkxCur]||form.country!==HKX_TYPES[hkxCur].country)return;
   const t=HKX_TYPES[hkxCur];
   const btn=$('#hkxSaveBtn');
   const b=hkxData();
   const n1=String(b.nameCn||'').trim(),n2=String(b.nameEn||'').trim(),scope=String(b.scope||'').trim();
   if(!n1&&!n2){alert('请填写'+t.n1+'或'+t.n2+'。');$('#hkxName1').focus();return}
+  if(hkxCur==='unlimited'&&(n1.includes('有限')||n2.includes('有限'))){alert('公司中英文名称不能含“有限”二字。');$('#hkxName1').focus();return}
   if(!scope){alert('请填写经营范围。');$('#hkxScope').focus();return}
-  if((b.front||b.back||b.hold||b.passport)&&!((b.front&&b.back&&b.hold)||(b.passport&&b.hold))){alert('身份证件请完整上传正面/反面/手持照片，或上传护照并附手持护照照片；如由我司代为注册则可全部留空。');return}
+  const hasAny=b.front||b.back||b.hold||b.passport;
+  let certOk;
+  if(t.hideSlot4)certOk=!hasAny||!!(b.front&&b.back&&b.hold);
+  else if(t.slot4)certOk=!hasAny||!!(b.front&&b.back&&b.hold);
+  else certOk=!hasAny||!!((b.front&&b.back&&b.hold)||(b.passport&&b.hold));
+  if(hasAny&&!certOk){alert(t.slot4||t.hideSlot4?'身份证件请完整上传正面/反面/手持照片；地址证明可单独补充上传；如由我司代为注册则可全部留空。':'身份证件请完整上传正面/反面/手持照片，或上传护照并附手持护照照片；如由我司代为注册则可全部留空。');return}
   btn.classList.add('busy');btn.setAttribute('aria-busy','true');
   try{
     const safe=x=>String(x||'未填写').replace(/[\\/:*?"<>|]/g,'_');
     const nm=safe(n1||n2);
+    const lines=[[t.n1,(toTrad(n1)||'无')],[t.n2,(toTrad(n2)||'无')],[(t.label.replace(/注册$/,''))+'经营范围',toTrad(scope)]];
+    if(t.extras)lines.push(['注册资本',(toTrad(String(b.cap||''))||'无')],['职位担任',(toTrad(String(b.role||''))||'无')],['股份比例',(toTrad(String(b.ratio||''))||'无')]);
     const data={
       title:t.title,savedAt:new Date().toISOString(),
-      lines:[[t.n1,(toTrad(n1)||'无')],[t.n2,(toTrad(n2)||'无')],[(t.label.replace(/注册$/,''))+'经营范围',toTrad(scope)]]
+      lines:lines
     };
     const now=new Date();
     const pad=n=>String(n).padStart(2,'0');
@@ -2045,8 +2078,9 @@ $('#hkxSaveBtn').onclick=async()=>{
     const entries=[{name:'注册信息.docx',data:new Uint8Array(await zipBlob.arrayBuffer())}];
     BRANCH_SLOTS.forEach(s=>{
       const f=b[s.k]; if(!f||!f.data)return;
+      const slabel=(t.slot4&&s.k==='passport')?t.slot4.label:s.label;
       const ext=(f.name&&f.name.split('.').pop())||'jpg';
-      entries.push({name:'身份证件/'+nm+'/'+nm+'_'+s.label+'.'+ext,data:base64ToU8(f.data)});
+      entries.push({name:'身份证件/'+nm+'/'+nm+'_'+slabel+'.'+ext,data:base64ToU8(f.data)});
     });
     downloadBlob(zipPack(entries),stamp+'_'+nm+'_注册.zip');
   }catch(err){alert(t.label+'资料生成失败：'+err.message)}
