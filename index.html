@@ -153,9 +153,7 @@ button{cursor:pointer}
 .demo-mask.as-page{position:static;display:none;background:transparent;padding:0;z-index:auto}
 .demo-mask.as-page.open{display:block;overflow:visible}
 .demo-mask.as-page .demo-box{margin:0;width:100%;max-width:none;min-height:0;max-height:none;overflow:visible;border-radius:16px;border:1px solid var(--line);box-shadow:0 12px 32px -20px rgba(15,23,42,.28);padding:22px 24px}
-.demo-mask.as-page .page-back{position:static;z-index:auto;margin:0 0 12px;box-shadow:none}
-.page-back{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-size:14px;font-weight:600;color:#0f172a;cursor:pointer}
-.page-back:hover{transform:translateY(-2px);color:#0f172a}
+.demo-mask.as-page .page-back{position:static;z-index:auto;margin:0 0 12px}
 #formView.reg-open .f-wrap > *:not(.f-head):not(.demo-mask){display:none}
 #formView.reg-open .f-bottom{display:none}
 .demo-box{background:#fff;border-radius:16px;max-width:min(880px,92vw);max-height:88vh;overflow:auto;padding:14px;position:relative;box-shadow:0 30px 70px -20px rgba(0,0,0,.6)}
@@ -295,8 +293,9 @@ button{cursor:pointer}
 #formView.country-cayman #extraDemo{display:none}
 #formView.country-bvi .slots{grid-template-columns:repeat(3,1fr)}
 #formView .reg-btn{padding:.45em 1.3em;font-size:13px;font-weight:600;display:none;z-index:3}
-#formView .reg-btn.sel{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
-#formView .reg-btn.sel:hover{color:#fff}
+#formView .reg-btn.sel{border-color:#1d4ed8;color:#000}
+#formView .reg-btn.sel .uv-btn-txt{color:#000}
+#formView .reg-btn.sel:hover{color:#000}
 #formView .reg-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .reg-btn:disabled:hover{transform:none}
 #formView.country-hk .reg-btn[data-country="hk"]{display:inline-flex}
@@ -574,7 +573,9 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:inher
 </div>
 
 <div class="demo-mask as-page" id="branchMask">
-  <button type="button" class="page-back" id="branchBackBtn">‹ 返回</button>
+  <button type="button" class="page-back uv-back" id="branchBackBtn" aria-label="返回">
+        <svg class="uv-back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 5 8.5 12 15.5 19"></path></svg>
+      </button>
   <div class="demo-box branch-box" role="dialog" aria-label="分行注册信息">
     <button class="demo-close" type="button" id="branchClose" aria-label="关闭">×</button>
     <h3 class="branch-title">分行注册信息</h3>
@@ -613,7 +614,9 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:inher
 
 <!-- ================= 其他香港注册类型弹层（担保/公众/无限/有限责任合伙） ================= -->
 <div class="demo-mask as-page" id="hkxMask">
-  <button type="button" class="page-back" id="hkxBackBtn">‹ 返回</button>
+  <button type="button" class="page-back uv-back" id="hkxBackBtn" aria-label="返回">
+        <svg class="uv-back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 5 8.5 12 15.5 19"></path></svg>
+      </button>
   <div class="demo-box branch-box" role="dialog" aria-label="注册类型信息">
     <button class="demo-close" type="button" id="hkxClose" aria-label="关闭">×</button>
     <h3 class="branch-title" id="hkxTitle">注册信息</h3>
