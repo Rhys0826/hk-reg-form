@@ -234,7 +234,7 @@ button{cursor:pointer}
 .f-country{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
 .f-country select{background:#fff;color:var(--ink);border:1px solid #cbd5e1;border-radius:8px;padding:7px 10px;font-size:14px}
 .f-wrap{max-width:920px;margin:0 auto;padding:26px 18px 130px}
-.f-head{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:18px;position:sticky;top:74px;z-index:40}
+.f-head{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:12px}
 .f-hold-row{display:flex;align-items:center;gap:14px;margin-bottom:12px}
 .f-hold-status{font-size:12.5px;font-weight:700;color:#16a34a;letter-spacing:.4px}
 .f-hold-toggle{height:32px;padding:0 15px;border-radius:999px;border:1.5px solid #1d4ed8;background:#fff;color:#1d4ed8;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
@@ -334,7 +334,7 @@ button{cursor:pointer}
 #formView.country-us .reg-btn[data-country="us"]{display:inline-flex}
 .reg-btn:hover{transform:translateY(-3px)}
 .reg-btn:active{transform:translateY(-1px)}
-#formView .f-head-btns{display:none;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+#formView .f-head-btns{display:none;gap:8px;flex-wrap:wrap;justify-content:flex-end;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:18px;position:sticky;top:74px;z-index:40}
 #formView.country-hk .f-head-btns,#formView.country-singapore .f-head-btns,#formView.country-cayman .f-head-btns,#formView.country-us .f-head-btns{display:flex}
 .type-item{display:none;flex-direction:column;align-items:center;gap:3px}
 #formView.country-singapore .type-item{display:flex}
@@ -346,7 +346,7 @@ button{cursor:pointer}
 .branch-actions{display:flex;gap:16px;justify-content:center;align-items:center;margin-top:16px}
 .branch-actions .uv-del{flex:0 0 auto}
 @media(max-width:760px){
-  #formView .f-head-btns{margin-top:8px}
+  #formView .f-head-btns{padding:10px 12px}
   .bvi-extra{grid-template-columns:1fr;gap:12px}
   .branch-slots{grid-template-columns:1fr}
 }
@@ -753,7 +753,8 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:inher
     <div class="f-head">
       <div class="f-hold-row"><span class="f-hold-status" id="holdStatus">当前：个人控股注册</span><button type="button" class="f-hold-toggle" id="holdToggle">切换公司控股注册</button></div>
       <h2 id="fTitle">香港公司注册资料收集</h2>
-      <div class="f-head-btns">
+    </div>
+    <div class="f-head-btns">
         <button type="button" class="uv-btn reg-btn hkx-btn" data-hkx="guarantee" data-country="hk"><span class="uv-btn-txt">担保公司注册</span></button>
         <button type="button" class="uv-btn reg-btn hkx-btn" data-hkx="publicco" data-country="hk"><span class="uv-btn-txt">公众公司注册</span></button>
         <button type="button" class="uv-btn reg-btn hkx-btn" data-hkx="unlimited" data-country="hk"><span class="uv-btn-txt">无限公司注册</span></button>
@@ -763,7 +764,6 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:inher
         <div class="type-item"><button type="button" class="uv-btn reg-btn" data-country="singapore" disabled><span class="uv-btn-txt">新加坡基金公司注册</span></button><span class="pause-note">业务暂停</span></div>
         <button type="button" class="uv-btn reg-btn ustype-btn" data-country="us" data-ustype="c"><span class="uv-btn-txt">C型公司</span></button>
         <button type="button" class="uv-btn reg-btn ustype-btn" data-country="us" data-ustype="llc"><span class="uv-btn-txt">LLC型公司</span></button>
-      </div>
     </div>
 
     <div class="f-grid">
@@ -1219,8 +1219,8 @@ const SCOPE_RISK=[
   }
   window.fitScale=fitScale;
   function fitHead(){
-    const ft=document.querySelector('.f-top'),fh=document.querySelector('.f-head');
-    if(ft&&fh)fh.style.top=(ft.offsetHeight+8)+'px';
+    const ft=document.querySelector('.f-top'),fb=document.querySelector('.f-head-btns');
+    if(ft&&fb)fb.style.top=(ft.offsetHeight+8)+'px';
   }
   window.fitHead=fitHead;
   window.addEventListener('resize',()=>{fitScale();fitHead();layout();paint()});
