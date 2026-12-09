@@ -273,6 +273,13 @@ button{cursor:pointer}
 .ex-sgp,.ex-bvi,.ex-us{display:none}
 .us-only{display:none}
 #formView.country-us .us-only{display:block}
+.vn-only{display:none}
+#formView.country-vn .vn-only{display:block}
+.vn-inline{display:none}
+#formView.country-vn .vn-inline{display:inline}
+#formView.country-vn .vn-inline-gen{display:none}
+.vn-hold-note{display:none;font-size:13px;font-weight:600;color:#e02020;margin-left:8px;letter-spacing:.3px}
+#formView.country-vn .vn-hold-note{display:inline}
 #formView.country-us .cn-block{display:none}
 #formView.country-us .en-block{grid-column:1/-1}
 #formView.country-us .ex-gen{display:none}
@@ -771,7 +778,7 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:inher
       <h3>一、公司注册信息</h3>
       <div class="f-two">
       <div class="cn-block">
-        <label class="fld" for="cnName">公司中文名称</label>
+        <label class="fld" for="cnName"><span class="vn-inline-gen">公司中文名称</span><span class="vn-inline">公司越文名称</span></label>
         <div class="hl-wrap"><div class="hl-mirror" data-mirror="cnName"></div><input class="f-input hl-input" id="cnName" type="text" autocomplete="off"></div>
         <button type="button" class="uv-btn alt-add" id="addCnAlt"><span class="uv-btn-txt">＋ 添加备选名称</span></button><span class="f-hint f-hint-inline">可拟定单中文或单英文或中英双文。</span>
         <div class="alt-list" id="cnAltList"></div>
@@ -827,12 +834,13 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:inher
         </div>
       </div>
       <div>
-        <label class="fld" for="capital">注册资本（认缴）</label>
+        <label class="fld" for="capital"><span class="vn-inline-gen">注册资本（认缴）</span><span class="vn-inline">注册资本（需实缴）</span></label>
         <div class="f-row">
           <input class="f-input" id="capital" type="text" inputmode="numeric" placeholder="请输入注册资本">
           <span class="cap-unit" id="capUnit">HKD</span>
         </div>
         <div class="f-hint us-only">备注：各州默认注册资本不同，请按需填写。</div>
+        <div class="f-hint vn-only">备注：注册资本需实缴。</div>
       </div>
       </div>
 
@@ -852,7 +860,7 @@ input[type=text],input[type=search],textarea,select,.hl-mirror{font-family:inher
 
     <div class="f-col">
     <div class="card-box card-2">
-      <h3 id="posSecTitle">二、职位担任与股份比例 </h3>
+      <h3 id="posSecTitle"><span id="posTitleTxt">二、职位担任与股份比例 </span><span class="vn-hold-note" id="vnHoldNote">（个人控股需提供存款证明的海牙认证）</span></h3>
       <div id="people"></div>
       <button class="uv-btn add-btn" id="addPerson" type="button"><span class="uv-btn-txt">＋ 新增人员</span></button>
     </div>
@@ -922,7 +930,7 @@ const COUNTRIES = [
   {id:'cayman',   name:'开曼',     en:'Cayman Islands',          img:'assets/cayman.jpg',   sub:'蓝洞之境，基金与控股的高地',       currency:'USD', capital:'50000',   title:'开曼公司注册资料收集（EC公司）'},
   {id:'singapore',name:'新加坡',   en:'Singapore',               img:'assets/singapore.jpg',sub:'花园城市，东南亚总部枢纽',         currency:'SGD', capital:'10000',   title:'新加坡公司注册资料收集（普通公司）'},
   {id:'us',       name:'美国',     en:'United States',           img:'assets/us.jpg',       sub:'自由之地，全球最大的消费市场',     currency:'USD', capital:'1000',    title:'美国公司注册资料收集'},
-  {id:'vn',       name:'越南',     en:'Vietnam',                 img:'assets/vn.jpg',       sub:'下龙湾畔，制造业转移新热土',       currency:'VND', capital:'100000000',title:'越南公司注册资料收集（胡志明非生产公司）'},
+  {id:'vn',       name:'越南',     en:'Vietnam',                 img:'assets/vn.jpg',       sub:'下龙湾畔，制造业转移新热土',       currency:'USD', capital:'50000',   title:'越南公司注册资料收集（胡志明非生产公司）'},
   {id:'fr',       name:'法国',     en:'France',                  img:'assets/fr.jpg',       sub:'浪漫巴黎，通往欧洲的门户',         currency:'EUR', capital:'1000',    title:'法国公司注册资料收集'},
   {id:'nl',       name:'荷兰',     en:'Netherlands',             img:'assets/nl.jpg',       sub:'运河之城，欧盟创业枢纽',           currency:'EUR', capital:'18000',   title:'荷兰公司注册资料收集'},
   {id:'my',       name:'马来西亚', en:'Malaysia',                img:'assets/my.jpg',       sub:'双子塔下，东南亚桥头堡',           currency:'MYR', capital:'1000',    title:'马来西亚公司注册资料收集'},
@@ -1620,6 +1628,7 @@ function updateCountryUI(id){
   $('#formView').classList.remove('country-hk','country-bvi','country-cayman','country-singapore','country-us','country-other','country-vn');
   $('#formView').classList.add(id==='hk'?'country-hk':((id==='bvi'||id==='cayman')?'country-bvi':(id==='singapore'?'country-singapore':(id==='us'?'country-us':'country-other'))));
   if(id==='cayman')$('#formView').classList.add('country-cayman');
+  if(id==='vn')$('#formView').classList.add('country-vn');
   if(id==='singapore')renderSgpScope();
 }
 function usTitleSuffix(){return (form.usType||'c')==='llc'?'（LLC型公司）':'（C型公司）'}
@@ -1637,8 +1646,10 @@ function renderHoldUI(){
   if(st)st.textContent='当前：'+(co?'公司控股注册':'个人控股注册');
   if(tg)tg.textContent=co?'切换个人控股注册':'切换公司控股注册';
   if(box)box.classList.toggle('on',co);
-  const pt=$('#posSecTitle');
+  const pt=$('#posTitleTxt');
   if(pt)pt.textContent=co?'二、控股公司持股比例':'二、职位担任与股份比例 ';
+  const vn=$('#vnHoldNote');
+  if(vn)vn.style.display=co?'none':'';
   const ap=$('#addPerson');
   if(ap){const s=ap.querySelector('.uv-btn-txt');if(s)s.textContent=co?'＋ 新增股东':'＋ 新增人员'}
   const note=$('#certNote');
@@ -1742,10 +1753,13 @@ function setAdropValue(d,v,label){
   d.querySelector('.adrop-value').textContent=label||v;
   d.querySelectorAll('.adrop-opt').forEach(o=>o.setAttribute('aria-selected',o.dataset.v===v?'true':'false'));
 }
+const depTipShown=new Set();
 function renderPeople(){
   const box=$('#people');
   const co=holdMode()==='company';
-  const posOpts=co?[{v:'股东'}]:[{v:'董事'},{v:'股东'}];
+  const isVn=form.country==='vn';
+  if(isVn)(form.people||[]).forEach(p=>{if(p.position==='董事')p.position='法人'});
+  const posOpts=co?[{v:'股东'}]:(isVn?[{v:'法人'},{v:'股东'}]:[{v:'董事'},{v:'股东'}]);
   const shareOpts=SHARES.map(o=>({v:o})).concat([{v:'__custom',t:'手动输入'}]);
   box.innerHTML=form.people.map((p,i)=>
     '<div class="person-row"><div class="person-grid">'+
@@ -1758,7 +1772,7 @@ function renderPeople(){
     '</div>'
   ).join('');
   box.querySelectorAll('input').forEach(s=>s.style.cssText='width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 11px;font-size:14px;background:#fff;color:#0f172a;outline:none');
-  box.querySelectorAll('[data-k="name"]').forEach(s=>s.oninput=()=>{form.people[+s.dataset.i].name=s.value;saveDraft()});
+  box.querySelectorAll('[data-k="name"]').forEach(s=>s.oninput=()=>{const p=form.people[+s.dataset.i];const before=p.name;p.name=s.value;if(form.country==='vn'&&!co&&p.position==='股东'&&p.name&&!before&&!depTipShown.has(p.id)){depTipShown.add(p.id);alert('请在下方补充文件中上传该股东的银行存款证明（存款金额不能小于实缴资金）。')}saveDraft()});
   box.querySelectorAll('[data-k="name"]').forEach(s=>s.onblur=()=>{const p=form.people[+s.dataset.i];if(form.country==='hk'&&p.name){p.name=toTrad(p.name);s.value=p.name;saveDraft()}});
   box.querySelectorAll('.share-custom').forEach(s=>s.oninput=()=>{form.people[+s.dataset.i].share=s.value;saveDraft()});
   box.querySelectorAll('.rm-btn').forEach(b=>b.onclick=()=>{form.people.splice(+b.dataset.i,1);renderPeople();saveDraft()});
@@ -1795,7 +1809,7 @@ if(!window.__adropBound){
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAdrops()});
 }
-$('#addPerson').onclick=()=>{form.people.push({id:uid(),position:holdMode()==='company'?'股东':'董事',name:'',share:'100%'});renderPeople();saveDraft()};
+$('#addPerson').onclick=()=>{form.people.push({id:uid(),position:holdMode()==='company'?'股东':(form.country==='vn'?'法人':'董事'),name:'',share:'100%'});renderPeople();saveDraft()};
 
 function slotBodyHtml(f,label){
   if(f&&f.thumb)return '<img src="'+f.thumb+'" alt="'+label+'">';
@@ -2635,7 +2649,7 @@ function buildDocx(data){
   let body='',no=1;
   body+=para(data.title,true)+para('');
   if(data.country!=='bvi'&&data.country!=='cayman'&&data.country!=='singapore'&&data.country!=='us'){
-    body+=para(no+'. 公司中文名称：'+(c.cnName||'无'),true);
+    body+=para(no+'. '+(data.country==='vn'?'公司越文名称':'公司中文名称')+'：'+(c.cnName||'无'),true);
     if((c.cnAlts||[]).length)body+=para('　　（备选：'+c.cnAlts.join('、')+'）');
     no++;
   }
@@ -2643,7 +2657,7 @@ function buildDocx(data){
   if((c.enAlts||[]).length)body+=para('　　（备选：'+c.enAlts.join('、')+'）');
   no++;
   body+=para(no+'. '+(data.country==='singapore'?'营业范围':'经营范围')+'：'+(c.scope||''),true);no++;
-  body+=para(no+'. 注册资本（认缴）：'+(c.capital||'')+' '+(c.currency||''),true);no++;
+  body+=para(no+'. '+(data.country==='vn'?'注册资本（需实缴）':'注册资本（认缴）')+'：'+(c.capital||'')+' '+(c.currency||''),true);no++;
   if(c.fundsSource){body+=para(no+'. 最终受益人的资金来源：'+c.fundsSource,true);no++}
   if(c.fyEnd){body+=para(no+'. 财务年结日：'+c.fyEnd,true);no++}
   body+=para(no+'. '+(c.holdType==='company'?'控股公司持股比例':'职位担任与股份比例')+'：',true);no++;
