@@ -1460,6 +1460,7 @@ function reviveForm(d,country){
   if(!Array.isArray(out.sgpScopes))out.sgpScopes=[];
   if(!Array.isArray(out.enAlts))out.enAlts=[];
   if(!out.capital)out.capital=base.capital;
+  if(country==='vn'&&out.capital==='100000000')out.capital=base.capital;
   out.certs.forEach(p=>SLOTS.forEach(s=>{
     const f=p[s.k];
     if(f&&f.data&&!f.thumb){f.thumb='data:'+(f.type||'image/jpeg')+';base64,'+f.data;f.img=true}
